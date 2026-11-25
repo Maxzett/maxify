@@ -14,7 +14,90 @@ Maxify es una red social donde los usuarios publican, reaccionan con "me gusta" 
 > - Frontend: [https://maxify-ten.vercel.app](https://maxify-ten.vercel.app)
 > - API: [https://maxify.onrender.com](https://maxify.onrender.com)
 >
-> **Acceso rápido:** el login tiene el bloque "Entrar rápido como" con los botones "Admin" y "Usuario". Credenciales: `admin` / `Clave1234` (administrador) y `lumendez` / `Clave1234` (usuario). Ver también [`ENTREGA.txt`](ENTREGA.txt).
+> **Acceso rápido:** el login tiene el bloque "Entrar rápido como" con los botones "Admin" y "Usuario". Credenciales: `admin` / `Clave1234` (administrador) y `lumendez` / `Clave1234` (usuario).
+>
+> **Token:** vence a los **3 minutos** y el aviso para extender la sesión aparece cuando falta **1 minuto** (configuración pedida para la corrección; la consigna indica 15 y 10 minutos).
+
+---
+
+## Contenido por sprint
+
+Lo implementado en cada sprint, ordenado como en la consigna. Los detalles de cada decisión están en [Decisiones técnicas](#decisiones-técnicas).
+
+### Sprint 1 – Registro, login y estructura ✅
+
+**Front**
+- Proyecto Angular 21 (standalone components y signals) con Angular Material y tema propio.
+- Pantallas Registro, Login, Publicaciones y Mi perfil, con navegación entre ellas.
+- Deploy en Vercel y favicon propio.
+- **Login** por correo **o** nombre de usuario (los dos son únicos), con validaciones y mensajes; contraseña de 8 caracteres o más, con una mayúscula y un número.
+- **Registro** con nombre, apellido, correo, nombre de usuario, contraseña, repetir contraseña, fecha de nacimiento, descripción breve y foto de perfil (campo `file`). Los usuarios tienen un atributo `perfil`: `usuario` por defecto o `administrador`.
+
+**Back**
+- Proyecto NestJS 11 con los módulos **Autenticación**, **Usuarios** y **Publicaciones** (más un módulo compartido de imágenes).
+- `POST /auth/registro`: valida los datos, guarda la contraseña **hasheada con bcrypt** y la foto en Cloudinary (en la base queda la URL).
+- `POST /auth/login`: compara la contraseña con `bcrypt.compare` y devuelve todos los datos del usuario (nunca la contraseña).
+
+### Sprint 2 – Publicaciones, me gusta y Mi perfil ✅
+
+**Front**
+- Página Publicaciones: listado ordenado por fecha, con opción de ordenar por cantidad de me gusta y **paginación numerada** (5 por página, página y orden en la URL).
+- Cada publicación es un componente (`PublicacionCard`).
+- Dar y quitar me gusta, y eliminar las publicaciones propias (con modal de confirmación).
+- Crear publicación con título, mensaje e imagen opcional.
+- Mi perfil: todos los datos del usuario con su foto y sus **últimas 3 publicaciones con sus comentarios**.
+
+**Back**
+- `POST /publicaciones`: alta asociada al usuario del token, con imagen opcional.
+- `DELETE /publicaciones/:id`: **baja lógica**, solo del autor o de un administrador.
+- `GET /publicaciones`: orden por fecha o por me gusta, filtro por usuario y paginación con `offset` y `limit`.
+- `POST` y `DELETE /publicaciones/:id/like`: un solo me gusta por usuario (índice único) y quitarlo solo si se había dado.
+
+### Sprint 3 – Comentarios, token y sesión ✅
+
+**Front**
+- Página Publicación: la publicación en grande con sus comentarios, escribir comentarios, carga inicial limitada con botón **"Cargar más"** y edición de los comentarios propios (se marcan como "editado").
+- Login y registro guardan el token en el navegador.
+- **Pantalla Cargando** (solo logo y spinner, mínimo 2 segundos): valida el token contra `/auth/autorizar` y lleva a Publicaciones o al login. Aparece al abrir la app, al recargar y al entrar después del login o el registro.
+- **Sesión**: al iniciar sesión se programa el aviso; un modal con cuenta regresiva ofrece extender la sesión y, si se acepta, se refresca el token. Si se deja vencer, se cierra la sesión.
+- Cualquier respuesta **401** redirige al login.
+
+**Back**
+- Controller de comentarios: `POST` (con usuario y fecha), `PUT` (marca `modificado: true`) y `GET` paginado, más recientes primero.
+- Login y registro devuelven un **JWT** con la identidad y el rol del usuario.
+- `POST /auth/autorizar` (401 si el token no es válido; si es válido, devuelve los datos del usuario) y `POST /auth/refrescar` (token nuevo con el mismo payload).
+
+### Sprint 4 – Administración, estadísticas y PWA ✅
+
+**Front**
+- Página Publicación y Publicaciones: un **administrador** puede dar de baja **cualquier** publicación (dejan de estar disponibles la publicación y sus comentarios).
+- **Dashboard / Usuarios** (solo administradores): listado con búsqueda, **habilitar y deshabilitar** usuarios (un usuario deshabilitado no puede ingresar y se le avisa con un modal) y formulario de **alta de usuarios** con dos radio buttons para elegir el perfil: usuario o administrador.
+- **Dashboard / Estadísticas** con lapso de fechas elegible y gráficos de tipos distintos:
+  - publicaciones por usuario → **dona**,
+  - comentarios realizados por día → **línea**,
+  - comentarios por publicación → **barras**.
+- **PWA**: manifest con íconos propios y service worker (la app se puede instalar).
+- **3 pipes propios**: `tiempoRelativo`, `nombreCompleto` y `truncar`.
+- **3 directivas propias**: `*appSoloAdmin` (estructural), `appConfirmar` y `appImagenFallback` (de atributo).
+
+**Back**
+- Controller de usuarios, solo para administradores (se valida el rol del token con `@Roles('administrador')`):
+  - `GET /usuarios`: listado.
+  - `POST /usuarios`: alta eligiendo el perfil.
+  - `DELETE /usuarios/:id`: deshabilitar (baja lógica). Ese usuario recibe 403 al intentar ingresar y en cualquier pedido.
+  - `POST /usuarios/:id/habilitar`: alta lógica.
+- Controller de estadísticas, solo para administradores: rutas `GET` con `desde` y `hasta` para los tres gráficos (aggregations de MongoDB).
+
+### Ajustes de la entrega final
+
+Cambios pedidos en la presentación del Sprint 3 y en las indicaciones de la entrega:
+
+- **Edición de perfil** (`/perfil/editar`): nombre, apellido, fecha de nacimiento, descripción y foto. Pide el enunciado general ("cada usuario debe poder ver y editar su perfil").
+- **Token de 3 minutos con aviso a 1 minuto**, y el modal de sesión con **cuenta regresiva en vivo** calculada desde el vencimiento real del token.
+- **Token en una cookie con vencimiento** (antes estaba en `localStorage`): su tiempo de vida se ve en *DevTools → Application → Cookies*, el navegador la descarta al vencer y se borra al cerrar sesión.
+- **Pantalla Cargando de 2 segundos**, solo con logo y spinner, también al entrar después del login.
+- **Botones de acceso rápido** por rol en el login.
+- Mejoras de diseño: fondo con degradado cálido y trama de puntos, y botón "+ Crear publicación" con texto.
 
 ---
 
@@ -348,12 +431,3 @@ Otras decisiones:
 - **PWA** con `@angular/service-worker`: manifest con nombre, colores e íconos de Maxify, cache de la app (`assetGroups`) y de los listados de publicaciones con estrategia `freshness` (siempre pide a la red y usa la cache solo si no hay conexión). Solo se registra en producción.
 - **Pipes propios**: `tiempoRelativo` ("hace 5 min", "ayer", "14 nov"), `nombreCompleto` ("Lucía Méndez" o "Méndez, Lucía"; "Usuario eliminado" si no hay autor) y `truncar` (corta sin partir palabras).
 - **Directivas propias**: `*appSoloAdmin` (estructural, con `TemplateRef` + `ViewContainerRef` + `effect()`, como `*appRole` de clase), `appConfirmar` (abre el modal de confirmación y solo emite `(confirmado)` si se acepta; se usa para eliminar publicaciones y habilitar/deshabilitar usuarios) y `appImagenFallback` (`@HostListener('error')` + `Renderer2`: si una imagen no carga, muestra un avatar genérico u oculta la imagen).
-
----
-
-## Estado por sprint
-
-- [x] **Sprint 1**: proyectos, registro, login, navegación, favicon, pantallas base de Publicaciones y Mi perfil, configuración de deploy.
-- [x] **Sprint 2**: crear publicaciones con imagen opcional, listado con orden y paginación numerada, dar y quitar me gusta, eliminar las propias (baja lógica), Mi perfil con las últimas 3 publicaciones y sus comentarios.
-- [x] **Sprint 3**: página Publicación con comentarios (escribir, editar y "Cargar más"), validación y refresco del token, pantalla Cargando, guards, modal para extender la sesión y redirección al login ante cualquier 401.
-- [x] **Sprint 4**: baja de publicaciones por administradores, panel de usuarios (listado, alta con perfil, habilitar y deshabilitar), estadísticas con lapso elegible y tres tipos de gráfico, PWA, 3 pipes y 3 directivas propias. Además: edición de perfil, token de 3 minutos en cookie con aviso en vivo, pantalla Cargando de 2 segundos y acceso rápido por rol.
