@@ -65,6 +65,12 @@ export class PublicacionCard {
         };
   });
 
+  // Sprint 5: ruta al perfil del autor (null si la cuenta ya no existe).
+  enlacePerfil = computed(() => {
+    const autor = this.publicacion().autor;
+    return autor ? ['/usuario', autor.id] : null;
+  });
+
   iniciales = computed(() => {
     const autor = this.publicacion().autor;
     return autor ? (autor.nombre.charAt(0) + autor.apellido.charAt(0)).toUpperCase() : '?';

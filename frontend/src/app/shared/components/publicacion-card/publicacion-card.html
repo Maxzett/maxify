@@ -1,18 +1,29 @@
 <article class="tarjeta publicacion">
   <div class="autor">
-    @if (publicacion().autor?.imagenUrl) {
-      <img
-        class="avatar foto-autor"
-        [src]="publicacion().autor?.imagenUrl"
-        alt=""
-        appImagenFallback
-      />
-    } @else {
-      <span class="avatar foto-autor">{{ iniciales() }}</span>
-    }
+    <!-- Sprint 5: la foto y el nombre del autor llevan a su perfil -->
+    <a
+      class="enlace-avatar"
+      [routerLink]="enlacePerfil()"
+      [attr.aria-label]="
+        publicacion().autor ? 'Ver perfil de @' + publicacion().autor?.username : null
+      "
+    >
+      @if (publicacion().autor?.imagenUrl) {
+        <img
+          class="avatar foto-autor"
+          [src]="publicacion().autor?.imagenUrl"
+          alt=""
+          appImagenFallback
+        />
+      } @else {
+        <span class="avatar foto-autor">{{ iniciales() }}</span>
+      }
+    </a>
     <div class="datos-autor">
       @if (publicacion().autor; as autor) {
-        <div class="nombre">{{ autor | nombreCompleto }}</div>
+        <a class="nombre enlace-nombre" [routerLink]="['/usuario', autor.id]">{{
+          autor | nombreCompleto
+        }}</a>
         <div class="meta">
           &#64;{{ autor.username }} ·
           <time

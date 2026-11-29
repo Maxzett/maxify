@@ -9,11 +9,15 @@ import {
   Publicacion,
 } from '../models/publicacion.interface';
 
-// Cuántas publicaciones se muestran por página.
-export const POR_PAGINA = 5;
+// Cuántas publicaciones se piden en cada tanda del scroll infinito.
+export const POR_TANDA = 5;
 
 // Servicio singleton con el estado del feed: signals privados y computed de
 // solo lectura para los componentes (mismo patrón que en clase).
+//
+// Sprint 5 – scroll infinito: en vez de reemplazar la lista por otra página,
+// cada tanda nueva se AGREGA al final. El offset que se pide al servidor es la
+// cantidad de publicaciones que ya tenemos.
 @Injectable({ providedIn: 'root' })
 export class PublicacionesService {
   private http = inject(HttpClient);
@@ -21,35 +25,36 @@ export class PublicacionesService {
 
   private publicacionesSignal = signal<Publicacion[]>([]);
   private totalSignal = signal(0);
-  private paginaSignal = signal(1);
   private ordenSignal = signal<Orden>('fecha');
 
   publicaciones = computed(() => this.publicacionesSignal());
   orden = computed(() => this.ordenSignal());
-  pagina = computed(() => this.paginaSignal());
   total = computed(() => this.totalSignal());
-  // Siempre hay al menos una página (aunque esté vacía).
-  totalPaginas = computed(() => Math.max(1, Math.ceil(this.totalSignal() / POR_PAGINA)));
-  // Rango que se está mostrando, para el texto "Mostrando 6–10 de 12".
-  desde = computed(() => (this.totalSignal() ? (this.paginaSignal() - 1) * POR_PAGINA + 1 : 0));
-  hasta = computed(() => this.desde() + this.publicacionesSignal().length - 1);
+  // Quedan publicaciones en el servidor que todavía no trajimos.
+  hayMas = computed(() => this.publicacionesSignal().length < this.totalSignal());
 
+  // cargando = primera tanda (spinner grande); cargandoMas = tandas siguientes
+  // (spinner chico al final de la lista, sin ocultar lo que ya se ve).
   cargando = signal(false);
+  cargandoMas = signal(false);
   error = signal<string | null>(null);
+  errorMas = signal<string | null>(null);
 
-  // Pedido en curso: si se cambia de página u orden antes de que responda,
-  // se cancela, así una respuesta vieja no pisa a la nueva.
+  // Pedido en curso: si se cambia el orden antes de que responda, se cancela,
+  // así una respuesta vieja no pisa a la nueva.
   private pedido?: Subscription;
 
-  // Carga una página (1 = la primera) con el orden elegido. El servidor
-  // ordena y recorta: offset = (página - 1) × POR_PAGINA.
-  cargar(pagina: number = this.paginaSignal(), orden: Orden = this.ordenSignal()): void {
+  // Arranca el feed de cero con el orden elegido (primera tanda).
+  cargar(orden: Orden = this.ordenSignal()): void {
     this.pedido?.unsubscribe();
-    this.paginaSignal.set(pagina);
     this.ordenSignal.set(orden);
+    this.publicacionesSignal.set([]);
+    this.totalSignal.set(0);
     this.cargando.set(true);
+    this.cargandoMas.set(false);
     this.error.set(null);
-    this.pedido = this.pedirPagina((pagina - 1) * POR_PAGINA).subscribe({
+    this.errorMas.set(null);
+    this.pedido = this.pedirTanda(0).subscribe({
       next: (respuesta) => {
         this.publicacionesSignal.set(respuesta.publicaciones);
         this.totalSignal.set(respuesta.total);
@@ -62,20 +67,43 @@ export class PublicacionesService {
     });
   }
 
+  // Trae la tanda siguiente y la agrega al final. La llama la directiva
+  // appScrollInfinito cuando el usuario llega al final de la lista.
+  cargarMas(): void {
+    if (this.cargando() || this.cargandoMas() || !this.hayMas()) return;
+    this.cargandoMas.set(true);
+    this.errorMas.set(null);
+    this.pedido = this.pedirTanda(this.publicacionesSignal().length).subscribe({
+      next: (respuesta) => {
+        // Si alguien publicó mientras tanto, la lista del servidor se corrió
+        // y puede volver a llegar alguna que ya tenemos: se descartan por id.
+        this.publicacionesSignal.update((actuales) => {
+          const ids = new Set(actuales.map((p) => p.id));
+          return [...actuales, ...respuesta.publicaciones.filter((p) => !ids.has(p.id))];
+        });
+        this.totalSignal.set(respuesta.total);
+        this.cargandoMas.set(false);
+      },
+      error: () => {
+        this.errorMas.set('No se pudieron cargar más publicaciones.');
+        this.cargandoMas.set(false);
+      },
+    });
+  }
+
   // Detalle de una publicación (página Publicación). No toca el estado del feed.
   obtener(id: string): Observable<Publicacion> {
     return this.http.get<Publicacion>(`${this.url}/${id}`);
   }
 
   // FormData porque puede incluir la imagen (multipart/form-data).
-  // Después se vuelve a /publicaciones (página 1, más recientes): la nueva queda primera.
+  // Después se vuelve a /publicaciones (más recientes): la nueva queda primera.
   crear(datos: FormData): Observable<Publicacion> {
     return this.http.post<Publicacion>(this.url, datos);
   }
 
-  // Baja lógica en el servidor. Se quita de la lista al instante y después
-  // la página se vuelve a pedir, así la primera de la página siguiente sube
-  // a ocupar su lugar.
+  // Baja lógica en el servidor. Se quita de la lista y se descuenta del total:
+  // así el offset de la próxima tanda sigue coincidiendo con el servidor.
   eliminar(id: string): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`).pipe(
       tap(() => {
@@ -97,8 +125,8 @@ export class PublicacionesService {
       .pipe(tap((estado) => this.actualizarMeGusta(id, estado)));
   }
 
-  // Para Mi perfil: las últimas publicaciones de un usuario con sus comentarios.
-  // No toca el estado del feed.
+  // Para la pantalla Perfil (propio o de otro usuario): sus últimas
+  // publicaciones con sus comentarios. No toca el estado del feed.
   listarDeUsuario(usuarioId: string, limit: number, comentarios: number) {
     const params = new HttpParams()
       .set('usuario', usuarioId)
@@ -107,11 +135,11 @@ export class PublicacionesService {
     return this.http.get<PaginaPublicaciones>(this.url, { params });
   }
 
-  private pedirPagina(offset: number): Observable<PaginaPublicaciones> {
+  private pedirTanda(offset: number): Observable<PaginaPublicaciones> {
     const params = new HttpParams()
       .set('orden', this.ordenSignal())
       .set('offset', offset)
-      .set('limit', POR_PAGINA);
+      .set('limit', POR_TANDA);
     return this.http.get<PaginaPublicaciones>(this.url, { params });
   }
 

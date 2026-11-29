@@ -8,8 +8,11 @@ import { forkJoin } from 'rxjs';
 import {
   ComentariosPorDia,
   ComentariosPorPublicacion,
+  IngresosPorUsuario,
+  MeGustaPorDia,
   PublicacionesPorUsuario,
   RangoFechas,
+  VisitasPorPerfil,
 } from '../../../core/models/estadisticas.interface';
 import { EstadisticasService } from '../../../core/services/estadisticas.service';
 import { NotificacionesService } from '../../../core/services/notificaciones.service';
@@ -47,8 +50,12 @@ function haceDias(dias: number): string {
   return aTexto(fecha);
 }
 
-// Dashboard / Estadísticas: tres gráficos de tipos distintos para el lapso
-// elegido. Cada cambio de fechas vuelve a pedir los tres datos en paralelo.
+// Fecha AAAA-MM-DD → DD/MM para el eje X de los gráficos por día.
+const diaMes = (fecha: string) => `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`;
+
+// Dashboard / Estadísticas: seis gráficos de tipos distintos para el lapso
+// elegido (tres del Sprint 4 y tres del Sprint 5). Cada cambio de fechas
+// vuelve a pedir todos los datos en paralelo con forkJoin.
 @Component({
   selector: 'app-estadisticas',
   imports: [BaseChartDirective, MatButtonModule, MatProgressSpinnerModule],
@@ -77,7 +84,13 @@ export class Estadisticas {
   publicaciones = signal<PublicacionesPorUsuario[]>([]);
   comentarios = signal<ComentariosPorDia>({ total: 0, dias: [] });
   porPublicacion = signal<ComentariosPorPublicacion[]>([]);
+  // Sprint 5
+  ingresos = signal<IngresosPorUsuario[]>([]);
+  visitas = signal<VisitasPorPerfil[]>([]);
+  meGusta = signal<MeGustaPorDia>({ total: 0, dias: [] });
 
+  totalIngresos = computed(() => this.ingresos().reduce((s, i) => s + i.cantidad, 0));
+  totalVisitas = computed(() => this.visitas().reduce((s, v) => s + v.cantidad, 0));
   totalPublicaciones = computed(() => this.publicaciones().reduce((s, p) => s + p.cantidad, 0));
   promedioDiario = computed(() => {
     const { total, dias } = this.comentarios();
@@ -123,7 +136,7 @@ export class Estadisticas {
 
   // Gráfico 2 (línea): comentarios por día.
   graficoComentarios = computed<ChartConfiguration<'line'>['data']>(() => ({
-    labels: this.comentarios().dias.map((d) => `${d.fecha.slice(8, 10)}/${d.fecha.slice(5, 7)}`),
+    labels: this.comentarios().dias.map((d) => diaMes(d.fecha)),
     datasets: [
       {
         data: this.comentarios().dias.map((d) => d.cantidad),
@@ -189,6 +202,121 @@ export class Estadisticas {
     },
   };
 
+  // ---------------------------------------------------------------- Sprint 5
+
+  // Gráfico 4 (barras verticales): ingresos (login) por usuario.
+  graficoIngresos = computed<ChartConfiguration<'bar'>['data']>(() => ({
+    labels: this.ingresos().map((i) => `@${i.username}`),
+    datasets: [
+      {
+        data: this.ingresos().map((i) => i.cantidad),
+        label: 'Ingresos',
+        backgroundColor: this.ingresos().map((_, i) => PALETA[i % PALETA.length]),
+        borderRadius: 6,
+        maxBarThickness: 40,
+      },
+    ],
+  }));
+  opcionesIngresos: ChartConfiguration<'bar'>['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (c) => ` ${c.parsed.y} ${c.parsed.y === 1 ? 'ingreso' : 'ingresos'}`,
+        },
+      },
+    },
+    scales: {
+      x: { ticks: { color: this.colorTexto }, grid: { display: false } },
+      y: {
+        beginAtZero: true,
+        ticks: { color: this.colorTexto, precision: 0 },
+        grid: { color: this.colorGrilla },
+      },
+    },
+  };
+
+  // Gráfico 5 (área polar): visitas que recibió el perfil de cada usuario.
+  graficoVisitas = computed<ChartConfiguration<'polarArea'>['data']>(() => ({
+    labels: this.visitas().map((v) => `@${v.username}`),
+    datasets: [
+      {
+        data: this.visitas().map((v) => v.cantidad),
+        // Los colores de la paleta con transparencia (cc) para ver las capas.
+        backgroundColor: this.visitas().map((_, i) => `${PALETA[i % PALETA.length]}cc`),
+        borderColor: this.colorFondo,
+        borderWidth: 2,
+      },
+    ],
+  }));
+  opcionesVisitas: ChartConfiguration<'polarArea'>['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: window.innerWidth < 600 ? 'bottom' : 'right',
+        labels: { color: this.colorTexto, usePointStyle: true, boxWidth: 8 },
+      },
+      tooltip: {
+        callbacks: {
+          label: (c) => {
+            const visitas = c.parsed.r;
+            const personas = this.visitas()[c.dataIndex]?.visitantes ?? 0;
+            return ` ${visitas} ${visitas === 1 ? 'visita' : 'visitas'} de ${personas} ${personas === 1 ? 'persona' : 'personas'}`;
+          },
+        },
+      },
+    },
+    scales: {
+      r: {
+        beginAtZero: true,
+        // Los números de la escala van sobre un fondo del color de la tarjeta
+        // para que se lean encima de las porciones.
+        ticks: {
+          color: this.colorTexto,
+          precision: 0,
+          backdropColor: this.colorFondo,
+          backdropPadding: 2,
+          z: 1,
+        },
+        grid: { color: this.colorGrilla },
+      },
+    },
+  };
+
+  // Gráfico 6 (línea escalonada con área): "me gusta" otorgados por día.
+  graficoMeGusta = computed<ChartConfiguration<'line'>['data']>(() => ({
+    labels: this.meGusta().dias.map((d) => diaMes(d.fecha)),
+    datasets: [
+      {
+        data: this.meGusta().dias.map((d) => d.cantidad),
+        label: 'Me gusta',
+        borderColor: PALETA[3],
+        backgroundColor: 'rgba(63, 125, 78, 0.15)',
+        pointRadius: 0,
+        fill: true,
+        // stepped: cada día es un escalón (se distingue de la línea de comentarios).
+        stepped: 'middle',
+      },
+    ],
+  }));
+  opcionesMeGusta: ChartConfiguration<'line'>['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: this.colorTexto, maxTicksLimit: 10 }, grid: { display: false } },
+      y: {
+        beginAtZero: true,
+        ticks: { color: this.colorTexto, precision: 0 },
+        grid: { color: this.colorGrilla },
+      },
+    },
+  };
+
   constructor() {
     // Cada vez que cambia el lapso (y es válido) se vuelven a pedir los datos.
     effect(() => {
@@ -222,11 +350,17 @@ export class Estadisticas {
       publicaciones: this.servicio.publicacionesPorUsuario(rango),
       comentarios: this.servicio.comentariosPorDia(rango),
       porPublicacion: this.servicio.comentariosPorPublicacion(rango),
+      ingresos: this.servicio.ingresosPorUsuario(rango),
+      visitas: this.servicio.visitasPorPerfil(rango),
+      meGusta: this.servicio.meGustaPorDia(rango),
     }).subscribe({
-      next: ({ publicaciones, comentarios, porPublicacion }) => {
-        this.publicaciones.set(publicaciones);
-        this.comentarios.set(comentarios);
-        this.porPublicacion.set(porPublicacion);
+      next: (datos) => {
+        this.publicaciones.set(datos.publicaciones);
+        this.comentarios.set(datos.comentarios);
+        this.porPublicacion.set(datos.porPublicacion);
+        this.ingresos.set(datos.ingresos);
+        this.visitas.set(datos.visitas);
+        this.meGusta.set(datos.meGusta);
         this.cargando.set(false);
       },
       error: (error: HttpErrorResponse) => {

@@ -12,6 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { RouterLink } from '@angular/router';
 import { AutorResumen, Comentario } from '../../../core/models/publicacion.interface';
 import { AuthService } from '../../../core/services/auth.service';
 import { ComentariosService, MAX_COMENTARIO } from '../../../core/services/comentarios.service';
@@ -24,6 +25,7 @@ const NO_VACIO = /\S/;
   selector: 'app-comentarios',
   imports: [
     DatePipe,
+    RouterLink,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,

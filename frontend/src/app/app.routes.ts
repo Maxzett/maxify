@@ -52,6 +52,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/perfil/perfil').then((c) => c.Perfil),
   },
+  // Sprint 5: perfil de otro usuario (mismo componente que Mi perfil).
+  {
+    path: 'usuario/:id',
+    title: 'Perfil · Maxify',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/perfil/perfil').then((c) => c.Perfil),
+  },
   {
     path: 'perfil/editar',
     title: 'Editar perfil · Maxify',

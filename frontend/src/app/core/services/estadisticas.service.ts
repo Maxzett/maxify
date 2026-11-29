@@ -5,8 +5,11 @@ import { environment } from '../../../environments/environment';
 import {
   ComentariosPorDia,
   ComentariosPorPublicacion,
+  IngresosPorUsuario,
+  MeGustaPorDia,
   PublicacionesPorUsuario,
   RangoFechas,
+  VisitasPorPerfil,
 } from '../models/estadisticas.interface';
 
 // Datos de los gráficos del dashboard (solo administradores).
@@ -29,5 +32,23 @@ export class EstadisticasService {
     return this.http.get<ComentariosPorPublicacion[]>(`${this.url}/comentarios-por-publicacion`, {
       params: { ...rango },
     });
+  }
+
+  // ---- Sprint 5 ----
+
+  ingresosPorUsuario(rango: RangoFechas): Observable<IngresosPorUsuario[]> {
+    return this.http.get<IngresosPorUsuario[]>(`${this.url}/ingresos-por-usuario`, {
+      params: { ...rango },
+    });
+  }
+
+  visitasPorPerfil(rango: RangoFechas): Observable<VisitasPorPerfil[]> {
+    return this.http.get<VisitasPorPerfil[]>(`${this.url}/visitas-por-perfil`, {
+      params: { ...rango },
+    });
+  }
+
+  meGustaPorDia(rango: RangoFechas): Observable<MeGustaPorDia> {
+    return this.http.get<MeGustaPorDia>(`${this.url}/me-gusta`, { params: { ...rango } });
   }
 }
