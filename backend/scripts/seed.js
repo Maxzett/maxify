@@ -265,6 +265,27 @@ publicaciones.forEach((p, i) => {
   for (const username of varios(autores, cantidad)) likes.push([username, i]);
 });
 
+// ---------------------------------------------------------------------------
+// Sprint 5: ingresos (logins) y visitas a perfiles de los últimos 60 días.
+// Los que más publican ("peso") también entran y son visitados más seguido.
+// Nunca hay visitas a uno mismo (igual que en la API).
+// ---------------------------------------------------------------------------
+const pesoDe = Object.fromEntries(usuarios.map((u) => [u.username, u.peso]));
+const ingresos = [];
+for (const username of activos) {
+  const cantidad = entero(pesoDe[username] * 3, pesoDe[username] * 8);
+  for (let i = 0; i < cantidad; i++) ingresos.push([username, entero(1, 60 * 24 * 60) * MINUTO]);
+}
+// Lista con cada usuario repetido según su peso: elegir() sobre ella favorece
+// a los más activos.
+const ponderados = activos.flatMap((u) => Array(pesoDe[u]).fill(u));
+const visitas = [];
+for (let i = 0; i < 260; i++) {
+  const perfil = elegir(ponderados);
+  const visitante = elegir(activos.filter((u) => u !== perfil));
+  visitas.push([perfil, visitante, entero(1, 60 * 24 * 60) * MINUTO]);
+}
+
 async function main() {
   await mongoose.connect(uri);
   const db = mongoose.connection.db;
@@ -274,7 +295,7 @@ async function main() {
     return;
   }
   console.log(`Conectado a ${db.databaseName}. Borrando datos anteriores...`);
-  for (const coleccion of ['usuarios', 'publicaciones', 'likes', 'comentarios'])
+  for (const coleccion of ['usuarios', 'publicaciones', 'likes', 'comentarios', 'ingresos', 'visitas_perfil'])
     await db.collection(coleccion).deleteMany({});
 
   // Usuarios (la contraseña se guarda hasheada, igual que en el registro).
@@ -343,10 +364,23 @@ async function main() {
     }),
   );
 
+  await db.collection('ingresos').insertMany(
+    ingresos.map(([username, antes]) => ({ usuario: idUsuario[username], createdAt: hace(antes) })),
+  );
+
+  await db.collection('visitas_perfil').insertMany(
+    visitas.map(([perfil, visitante, antes]) => ({
+      perfil: idUsuario[perfil],
+      visitante: idUsuario[visitante],
+      createdAt: hace(antes),
+    })),
+  );
+
   const activas = docsPublicaciones.filter((p) => !p.eliminada).length;
   console.log(
     `Listo: ${docsUsuarios.length} usuarios (1 deshabilitado), ${activas} publicaciones activas ` +
-      `(+1 eliminada), ${likes.length} me gusta y ${comentarios.length} comentarios.\n` +
+      `(+1 eliminada), ${likes.length} me gusta, ${comentarios.length} comentarios, ` +
+      `${ingresos.length} ingresos y ${visitas.length} visitas a perfiles.\n` +
       `Contraseña de todos: ${PASSWORD} (admin y mdiaz = administradores; tmolina está deshabilitado).`,
   );
   await mongoose.disconnect();
