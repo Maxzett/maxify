@@ -169,6 +169,15 @@
   color: var(--color-texto-3);
 }
 
+a.username {
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-acento);
+    text-decoration: underline;
+  }
+}
+
 .correo {
   font-size: 14px;
   color: var(--color-texto-2);

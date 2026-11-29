@@ -24,4 +24,24 @@ export class EstadisticasController {
   comentariosPorPublicacion(@Query() rango: RangoFechasDto) {
     return this.estadisticas.comentariosPorPublicacion(rango);
   }
+
+  // ---- Sprint 5 ----
+
+  // Ingresos (login) de cada usuario en el lapso.
+  @Get('ingresos-por-usuario')
+  ingresosPorUsuario(@Query() rango: RangoFechasDto) {
+    return this.estadisticas.ingresosPorUsuario(rango);
+  }
+
+  // Visitas que recibió el perfil de cada usuario (sin contar las propias).
+  @Get('visitas-por-perfil')
+  visitasPorPerfil(@Query() rango: RangoFechasDto) {
+    return this.estadisticas.visitasPorPerfil(rango);
+  }
+
+  // "Me gusta" otorgados por día.
+  @Get('me-gusta')
+  meGustaPorDia(@Query() rango: RangoFechasDto) {
+    return this.estadisticas.meGustaPorDia(rango);
+  }
 }

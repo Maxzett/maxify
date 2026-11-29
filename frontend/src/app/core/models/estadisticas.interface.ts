@@ -24,3 +24,25 @@ export interface ComentariosPorPublicacion {
   autor: string;
   cantidad: number;
 }
+
+// ---- Sprint 5 ----
+
+export interface IngresosPorUsuario {
+  usuarioId: string;
+  username: string;
+  nombre: string;
+  apellido: string;
+  cantidad: number;
+}
+
+export interface VisitasPorPerfil {
+  usuarioId: string;
+  username: string;
+  nombre: string;
+  apellido: string;
+  cantidad: number;
+  visitantes: number; // personas distintas
+}
+
+// Mismo formato que los comentarios por día.
+export type MeGustaPorDia = ComentariosPorDia;

@@ -40,6 +40,7 @@
     <button mat-stroked-button type="button" (click)="cargar()">Reintentar</button>
   </section>
 } @else {
+  <h2 class="seccion">Publicaciones y comentarios</h2>
   <div class="resumen" [class.atenuado]="cargando()">
     <div class="tarjeta dato">
       <span class="valor">{{ totalPublicaciones() }}</span>
@@ -101,6 +102,76 @@
           ></canvas>
         } @else if (!cargando()) {
           <p class="sin-datos">No hubo comentarios en este lapso.</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- Sprint 5: actividad de los usuarios -->
+  <h2 class="seccion">Actividad de los usuarios</h2>
+  <div class="resumen" [class.atenuado]="cargando()">
+    <div class="tarjeta dato">
+      <span class="valor">{{ totalIngresos() }}</span>
+      <span class="leyenda">ingresos (log in) en el lapso</span>
+    </div>
+    <div class="tarjeta dato">
+      <span class="valor">{{ totalVisitas() }}</span>
+      <span class="leyenda">visitas a perfiles en el lapso</span>
+    </div>
+    <div class="tarjeta dato">
+      <span class="valor">{{ meGusta().total }}</span>
+      <span class="leyenda">me gusta otorgados en el lapso</span>
+    </div>
+  </div>
+
+  <div class="graficos" [class.atenuado]="cargando()">
+    <section class="tarjeta grafico">
+      <h2>Ingresos por usuario</h2>
+      <p class="descripcion">Cuántas veces inició sesión cada usuario (los 10 con más ingresos).</p>
+      <div class="lienzo">
+        @if (ingresos().length) {
+          <canvas
+            baseChart
+            type="bar"
+            [data]="graficoIngresos()"
+            [options]="opcionesIngresos"
+          ></canvas>
+        } @else if (!cargando()) {
+          <p class="sin-datos">No hubo ingresos en este lapso.</p>
+        }
+      </div>
+    </section>
+
+    <section class="tarjeta grafico">
+      <h2>Visitas a cada perfil</h2>
+      <p class="descripcion">
+        Visitas que recibió el perfil de cada usuario por parte de otros (no cuenta las propias).
+      </p>
+      <div class="lienzo">
+        @if (visitas().length) {
+          <canvas
+            baseChart
+            type="polarArea"
+            [data]="graficoVisitas()"
+            [options]="opcionesVisitas"
+          ></canvas>
+        } @else if (!cargando()) {
+          <p class="sin-datos">No hubo visitas a perfiles en este lapso.</p>
+        }
+      </div>
+    </section>
+
+    <section class="tarjeta grafico ancho">
+      <h2>Me gusta por día</h2>
+      <p class="descripcion">Cantidad de "me gusta" otorgados cada día del lapso.</p>
+      <div class="lienzo">
+        @if (meGusta().dias.length) {
+          <canvas
+            baseChart
+            type="line"
+            [data]="graficoMeGusta()"
+            [options]="opcionesMeGusta"
+          ></canvas>
         }
       </div>
     </section>

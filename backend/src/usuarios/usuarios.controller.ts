@@ -52,6 +52,20 @@ export class UsuariosController {
     return this.usuariosService.actualizarPerfil(usuario.sub, datos, foto);
   }
 
+  // Sprint 5: visitas que recibió mi perfil → { total, visitantes }.
+  // Va antes de ':id' para que "me" no se tome como un id.
+  @Get('me/visitas')
+  visitasDeMiPerfil(@UsuarioActual() usuario: UsuarioToken) {
+    return this.usuariosService.resumenVisitas(usuario.sub);
+  }
+
+  // Sprint 5: perfil de cualquier usuario (cualquiera con sesión). Si quien
+  // mira no es el dueño, se registra la visita. 404 si no existe.
+  @Get(':id')
+  verPerfil(@Param('id') id: string, @UsuarioActual() usuario: UsuarioToken) {
+    return this.usuariosService.verPerfil(id, usuario);
+  }
+
   // Listado de usuarios (solo administradores).
   @Get()
   @Roles('administrador')

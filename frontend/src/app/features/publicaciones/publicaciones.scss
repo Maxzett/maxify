@@ -64,19 +64,29 @@
   }
 }
 
-// Paginación y resumen centrados debajo del listado.
-.pie-paginacion {
+// Scroll infinito: centinela invisible al final de la lista y pie con el
+// spinner, el error o el aviso de que no hay más.
+.centinela {
+  height: 1px;
+}
+
+.pie-lista {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin-top: 8px;
-}
-
-.resumen {
+  padding: 12px 0;
   margin: 0;
   font-size: 13px;
   color: var(--color-texto-3);
+
+  p {
+    margin: 0;
+  }
+}
+
+.fin {
+  padding-top: 4px;
 }
 
 @media (max-width: 480px) {

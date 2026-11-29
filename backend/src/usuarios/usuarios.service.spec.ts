@@ -1,18 +1,29 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import type { RegistroDto } from '../auth/dto/registro.dto';
 import { ImagenesService } from '../imagenes/imagenes.service';
+import type { UsuarioToken } from '../auth/usuario-token';
+import { IngresoMongo } from './ingreso.schema';
 import { UsuarioMongo } from './usuario.schema';
 import { UsuariosService } from './usuarios.service';
+import { VisitaPerfilMongo } from './visita-perfil.schema';
 
 describe('UsuariosService', () => {
   let servicio: UsuariosService;
   const modelo = {
     exists: jest.fn().mockResolvedValue(null),
     create: jest.fn(),
+    findById: jest.fn(),
   };
+  // Sprint 5: ingresos y visitas al perfil.
+  const ingresos = { create: jest.fn() };
+  const visitas = { create: jest.fn() };
   const imagenes = {
     normalizar: jest.fn(),
     subir: jest.fn(),
@@ -35,6 +46,8 @@ describe('UsuariosService', () => {
       providers: [
         UsuariosService,
         { provide: getModelToken(UsuarioMongo.name), useValue: modelo },
+        { provide: getModelToken(IngresoMongo.name), useValue: ingresos },
+        { provide: getModelToken(VisitaPerfilMongo.name), useValue: visitas },
         { provide: ImagenesService, useValue: imagenes },
       ],
     }).compile();
@@ -76,5 +89,47 @@ describe('UsuariosService', () => {
     await expect(
       servicio.cambiarActivo('abc', false, 'abc'),
     ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  // ---- Sprint 5: perfil de otros usuarios ----
+  const ID_PERFIL = '6650a1b2c3d4e5f6a7b8c9d0';
+  const ID_VISITANTE = '6650a1b2c3d4e5f6a7b8c9d1';
+  const token = (sub: string, perfil = 'usuario') =>
+    ({ sub, perfil }) as UsuarioToken;
+  const documento = (activo = true) => ({
+    _id: { toString: () => ID_PERFIL },
+    correo: 'lucia@mail.com',
+    creadoEn: '2026-01-01',
+    activo,
+  });
+  const encontrar = (doc: object | null) =>
+    modelo.findById.mockReturnValue({ exec: () => Promise.resolve(doc) });
+
+  it('ver el perfil de otro usuario registra la visita y oculta el correo', async () => {
+    encontrar(documento());
+    const perfil = await servicio.verPerfil(ID_PERFIL, token(ID_VISITANTE));
+    expect(visitas.create).toHaveBeenCalledTimes(1);
+    expect(perfil).not.toHaveProperty('correo');
+  });
+
+  it('ver el perfil propio no cuenta como visita', async () => {
+    encontrar(documento());
+    await servicio.verPerfil(ID_PERFIL, token(ID_PERFIL));
+    expect(visitas.create).not.toHaveBeenCalled();
+  });
+
+  it('un usuario común no ve perfiles deshabilitados (404)', async () => {
+    encontrar(documento(false));
+    await expect(
+      servicio.verPerfil(ID_PERFIL, token(ID_VISITANTE)),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(visitas.create).not.toHaveBeenCalled();
+  });
+
+  it('un administrador sí ve perfiles deshabilitados', async () => {
+    encontrar(documento(false));
+    await expect(
+      servicio.verPerfil(ID_PERFIL, token(ID_VISITANTE, 'administrador')),
+    ).resolves.toBeDefined();
   });
 });
