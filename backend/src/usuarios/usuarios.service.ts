@@ -7,13 +7,16 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
-import { Model, isObjectIdOrHexString } from 'mongoose';
+import { Model, Types, isObjectIdOrHexString } from 'mongoose';
 import type { RegistroDto } from '../auth/dto/registro.dto';
+import type { UsuarioToken } from '../auth/usuario-token';
 import { ImagenesService } from '../imagenes/imagenes.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
-import type { Usuario } from './usuario';
+import { IngresoMongo } from './ingreso.schema';
+import type { PerfilPublico, ResumenVisitas, Usuario } from './usuario';
 import { UsuarioMongo } from './usuario.schema';
 import type { Perfil, UsuarioDocument } from './usuario.schema';
+import { VisitaPerfilMongo } from './visita-perfil.schema';
 
 export interface NuevoUsuario {
   nombre: string;
@@ -36,6 +39,10 @@ export class UsuariosService {
   constructor(
     @InjectModel(UsuarioMongo.name)
     private readonly modelo: Model<UsuarioMongo>,
+    @InjectModel(IngresoMongo.name)
+    private readonly ingresos: Model<IngresoMongo>,
+    @InjectModel(VisitaPerfilMongo.name)
+    private readonly visitas: Model<VisitaPerfilMongo>,
     private readonly imagenes: ImagenesService,
   ) {}
 
@@ -172,6 +179,44 @@ export class UsuariosService {
     usuario.activo = activo;
     await usuario.save();
     return this.presentar(usuario);
+  }
+
+  // Sprint 5: perfil de otro usuario (o el propio) para la pantalla Perfil.
+  // - Una cuenta deshabilitada solo la puede ver un administrador.
+  // - Si quien mira NO es el dueño del perfil, se guarda la visita.
+  async verPerfil(id: string, visitante: UsuarioToken): Promise<PerfilPublico> {
+    const usuario = await this.buscarPorId(id);
+    const esAdmin = visitante.perfil === 'administrador';
+    if (!usuario || (!usuario.activo && !esAdmin))
+      throw new NotFoundException('El usuario no existe');
+
+    if (usuario._id.toString() !== visitante.sub) {
+      await this.visitas.create({
+        perfil: usuario._id,
+        visitante: new Types.ObjectId(visitante.sub),
+      });
+    }
+
+    // Se descartan el correo y la fecha de alta (ver PerfilPublico).
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { correo, creadoEn, ...publico } = this.presentar(usuario);
+    return publico;
+  }
+
+  // Sprint 5: visitas que recibió el perfil del usuario logueado (Mi perfil).
+  async resumenVisitas(id: string): Promise<ResumenVisitas> {
+    const perfil = new Types.ObjectId(id);
+    const [total, visitantes] = await Promise.all([
+      this.visitas.countDocuments({ perfil }).exec(),
+      this.visitas.distinct('visitante', { perfil }).exec(),
+    ]);
+    return { total, visitantes: visitantes.length };
+  }
+
+  // Sprint 5: guarda un ingreso cada vez que el login sale bien
+  // (lo usa AuthService.login para el gráfico "ingresos por usuario").
+  async registrarIngreso(id: string): Promise<void> {
+    await this.ingresos.create({ usuario: new Types.ObjectId(id) });
   }
 
   // Busca por correo o por nombre de usuario e incluye el hash para el login.

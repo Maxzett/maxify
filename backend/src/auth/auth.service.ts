@@ -48,6 +48,8 @@ export class AuthService {
       throw new UnauthorizedException('Usuario o contraseña incorrectos');
     if (!documento.activo) throw cuentaDeshabilitada();
     const usuario = this.usuarios.presentar(documento);
+    // Sprint 5: cada login exitoso queda registrado para las estadísticas.
+    await this.usuarios.registrarIngreso(usuario.id);
     return { token: this.firmarToken(usuario), usuario };
   }
 
