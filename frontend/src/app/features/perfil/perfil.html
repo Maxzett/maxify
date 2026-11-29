@@ -1,5 +1,18 @@
 <div class="contenedor">
-  @if (auth.usuario(); as usuario) {
+  @if (cargandoPerfil()) {
+    <section class="tarjeta vacio">
+      <mat-spinner diameter="40" aria-label="Cargando perfil" />
+    </section>
+  } @else if (errorPerfil()) {
+    <section class="tarjeta vacio">
+      <h1>Perfil no disponible</h1>
+      <p>{{ errorPerfil() }}</p>
+      <div class="acciones-vacio">
+        <button mat-stroked-button type="button" (click)="reintentar()">Reintentar</button>
+        <a mat-flat-button routerLink="/publicaciones">Volver a publicaciones</a>
+      </div>
+    </section>
+  } @else if (perfil(); as usuario) {
     <section class="tarjeta cabecera">
       <div class="portada"></div>
 
@@ -12,38 +25,74 @@
             appImagenFallback
           />
         } @else {
-          <span class="avatar foto">{{ auth.iniciales() }}</span>
+          <span class="avatar foto">{{ iniciales(usuario) }}</span>
         }
         <div class="nombres">
           <h1>{{ usuario | nombreCompleto }}</h1>
-          <div class="usuario">&#64;{{ usuario.username }}</div>
+          <div class="usuario">
+            &#64;{{ usuario.username }}
+            @if (usuario.perfil === 'administrador') {
+              <span class="etiqueta">Administrador</span>
+            }
+            @if (!usuario.activo) {
+              <span class="etiqueta deshabilitada">Cuenta deshabilitada</span>
+            }
+          </div>
         </div>
-        <a mat-stroked-button routerLink="/perfil/editar">Editar perfil</a>
+        @if (esPropio()) {
+          <a mat-stroked-button routerLink="/perfil/editar">Editar perfil</a>
+        }
       </div>
 
       <div class="detalle">
         <p class="descripcion">
-          {{ usuario.descripcion || 'Todavía no agregaste una descripción.' }}
+          @if (usuario.descripcion) {
+            {{ usuario.descripcion }}
+          } @else {
+            {{
+              esPropio()
+                ? 'Todavía no agregaste una descripción.'
+                : 'Este usuario todavía no agregó una descripción.'
+            }}
+          }
         </p>
         <dl class="datos">
-          <div>
-            <dt>Correo</dt>
-            <dd>{{ usuario.correo }}</dd>
-          </div>
+          <!-- El correo es privado: solo se ve en el perfil propio -->
+          @if (esPropio()) {
+            <div>
+              <dt>Correo</dt>
+              <dd>{{ auth.usuario()?.correo }}</dd>
+            </div>
+          }
           <div>
             <dt>Fecha de nacimiento</dt>
             <dd>{{ usuario.fechaNacimiento | date: 'dd/MM/yyyy' }}</dd>
           </div>
+          <!-- Sprint 5: visitas que otros usuarios hicieron a mi perfil -->
+          @if (esPropio() && visitas(); as visitas) {
+            <div>
+              <dt>Visitas a tu perfil</dt>
+              <dd>
+                {{ visitas.total }} {{ visitas.total === 1 ? 'visita' : 'visitas' }} de
+                {{ visitas.visitantes }}
+                {{ visitas.visitantes === 1 ? 'persona' : 'personas' }}
+              </dd>
+            </div>
+          }
         </dl>
       </div>
     </section>
 
     <section>
-      <h2 class="subtitulo">Mis últimas publicaciones</h2>
+      <h2 class="subtitulo">
+        {{
+          esPropio() ? 'Mis últimas publicaciones' : 'Últimas publicaciones de ' + usuario.nombre
+        }}
+      </h2>
 
       @if (cargando()) {
         <div class="tarjeta vacio">
-          <mat-spinner diameter="36" aria-label="Cargando tus publicaciones" />
+          <mat-spinner diameter="36" aria-label="Cargando publicaciones" />
         </div>
       } @else if (error()) {
         <div class="tarjeta vacio">
@@ -57,7 +106,56 @@
           @for (publicacion of publicaciones(); track publicacion.id) {
             <article class="tarjeta post">
               <div class="meta">
-                {{ publicacion.creadaEn | tiempoRelativo }} · {{ publicacion.likesCount }} me gusta
+                <span>
+                  {{ publicacion.creadaEn | tiempoRelativo }} · {{ publicacion.likesCount }} me
+                  gusta
+                </span>
+                <!-- Baja lógica: el dueño en su perfil; un administrador en
+                     cualquier perfil (directiva estructural *appSoloAdmin) -->
+                @if (esPropio()) {
+                  <button
+                    type="button"
+                    class="baja"
+                    [appConfirmar]="confirmacionBaja(publicacion)"
+                    (confirmado)="eliminar(publicacion)"
+                    aria-label="Eliminar publicación"
+                    title="Eliminar publicación"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path>
+                    </svg>
+                  </button>
+                } @else {
+                  <button
+                    *appSoloAdmin
+                    type="button"
+                    class="baja"
+                    [appConfirmar]="confirmacionBaja(publicacion)"
+                    (confirmado)="eliminar(publicacion)"
+                    aria-label="Dar de baja publicación (administrador)"
+                    title="Dar de baja (administrador)"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path>
+                    </svg>
+                  </button>
+                }
               </div>
               <h3>
                 <a class="enlace-titulo" [routerLink]="['/publicacion', publicacion.id]">{{
@@ -77,20 +175,27 @@
 
               @for (comentario of publicacion.comentarios; track comentario.id) {
                 <div class="comentario">
-                  @if (comentario.autor?.imagenUrl) {
-                    <img
-                      class="avatar mini"
-                      [src]="comentario.autor?.imagenUrl"
-                      alt=""
-                      appImagenFallback
-                    />
-                  } @else {
-                    <span class="avatar mini">{{ iniciales(comentario.autor) }}</span>
-                  }
+                  <!-- Sprint 5: nombre y foto llevan al perfil del autor -->
+                  <a class="enlace-avatar" [routerLink]="enlacePerfil(comentario.autor)">
+                    @if (comentario.autor?.imagenUrl) {
+                      <img
+                        class="avatar mini"
+                        [src]="comentario.autor?.imagenUrl"
+                        [alt]="'Perfil de ' + comentario.autor?.nombre"
+                        appImagenFallback
+                      />
+                    } @else {
+                      <span class="avatar mini">{{ iniciales(comentario.autor) }}</span>
+                    }
+                  </a>
                   <div>
-                    <span class="autor-comentario">{{
-                      comentario.autor?.nombre ?? 'Usuario eliminado'
-                    }}</span>
+                    @if (comentario.autor; as autor) {
+                      <a class="autor-comentario" [routerLink]="['/usuario', autor.id]">{{
+                        autor.nombre
+                      }}</a>
+                    } @else {
+                      <span class="autor-comentario">Usuario eliminado</span>
+                    }
                     {{ comentario.mensaje }}
                     @if (comentario.modificado) {
                       <span class="editado">(editado)</span>
@@ -111,8 +216,12 @@
             </article>
           } @empty {
             <div class="tarjeta vacio ancho-completo">
-              <p>Todavía no publicaste nada.</p>
-              <a mat-flat-button routerLink="/crear-publicacion">Crear publicación</a>
+              @if (esPropio()) {
+                <p>Todavía no publicaste nada.</p>
+                <a mat-flat-button routerLink="/crear-publicacion">Crear publicación</a>
+              } @else {
+                <p>{{ usuario.nombre }} todavía no publicó nada.</p>
+              }
             </div>
           }
         </div>

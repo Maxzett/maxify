@@ -47,20 +47,29 @@
       </div>
     }
 
-    <!-- Paginación numerada: solo si hay más de una página -->
-    @if (servicio.totalPaginas() > 1) {
-      <div class="pie-paginacion">
-        <app-paginacion
-          [pagina]="servicio.pagina()"
-          [totalPaginas]="servicio.totalPaginas()"
-          [deshabilitada]="servicio.cargando()"
-          (cambiar)="irAPagina($event)"
-        />
-        <p class="resumen" aria-live="polite">
-          Mostrando {{ servicio.desde() }}–{{ servicio.hasta() }} de
-          {{ servicio.total() }} publicaciones
-        </p>
+    <!-- Scroll infinito (Sprint 5): el centinela solo existe mientras quedan
+         publicaciones y no hay un pedido en curso. Al entrar en pantalla, la
+         directiva emite (alcanzado) y se pide la tanda siguiente. Como se
+         vuelve a crear después de cada tanda, si sigue visible (lista corta)
+         vuelve a disparar sola. -->
+    @if (servicio.hayMas() && !servicio.cargandoMas() && !servicio.errorMas()) {
+      <div class="centinela" appScrollInfinito (alcanzado)="servicio.cargarMas()"></div>
+    }
+
+    @if (servicio.cargandoMas()) {
+      <div class="pie-lista" aria-live="polite">
+        <mat-spinner diameter="28" aria-label="Cargando más publicaciones" />
       </div>
+    } @else if (servicio.errorMas()) {
+      <div class="pie-lista">
+        <p>{{ servicio.errorMas() }}</p>
+        <button mat-stroked-button type="button" (click)="servicio.cargarMas()">Reintentar</button>
+      </div>
+    } @else if (!servicio.hayMas() && servicio.total() > 0) {
+      <p class="pie-lista fin" aria-live="polite">
+        Llegaste al final · {{ servicio.total() }}
+        {{ servicio.total() === 1 ? 'publicación' : 'publicaciones' }}
+      </p>
     }
   }
 </div>

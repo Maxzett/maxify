@@ -95,7 +95,10 @@
                   <span class="vos">vos</span>
                 }
               </span>
-              <span class="username">&#64;{{ usuario.username }}</span>
+              <!-- Sprint 5: el administrador puede abrir el perfil de cada usuario -->
+              <a class="username" [routerLink]="['/usuario', usuario.id]" title="Ver perfil"
+                >&#64;{{ usuario.username }}</a
+              >
             </div>
           </div>
           <span class="correo" [title]="usuario.correo">{{ usuario.correo }}</span>

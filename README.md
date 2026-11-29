@@ -41,7 +41,7 @@ Lo implementado en cada sprint, ordenado como en la consigna. Los detalles de ca
 ### Sprint 2 – Publicaciones, me gusta y Mi perfil ✅
 
 **Front**
-- Página Publicaciones: listado ordenado por fecha, con opción de ordenar por cantidad de me gusta y **paginación numerada** (5 por página, página y orden en la URL).
+- Página Publicaciones: listado ordenado por fecha, con opción de ordenar por cantidad de me gusta y paginación (5 por tanda). En el Sprint 5 la paginación numerada se reemplazó por **scroll infinito**.
 - Cada publicación es un componente (`PublicacionCard`).
 - Dar y quitar me gusta, y eliminar las publicaciones propias (con modal de confirmación).
 - Crear publicación con título, mensaje e imagen opcional.
@@ -87,6 +87,24 @@ Lo implementado en cada sprint, ordenado como en la consigna. Los detalles de ca
   - `DELETE /usuarios/:id`: deshabilitar (baja lógica). Ese usuario recibe 403 al intentar ingresar y en cualquier pedido.
   - `POST /usuarios/:id/habilitar`: alta lógica.
 - Controller de estadísticas, solo para administradores: rutas `GET` con `desde` y `hasta` para los tres gráficos (aggregations de MongoDB).
+
+### Sprint 5 – Recuperatorio: perfiles, scroll infinito y actividad ✅
+
+**Front**
+- **Perfil de otros usuarios** (`/usuario/:id`): tocando el **nombre o la foto** de cualquier usuario (en el feed, en el detalle de una publicación, en los comentarios y en el listado del panel) se abre su perfil con sus datos y sus **últimas 3 publicaciones** con sus comentarios. Es el mismo componente que Mi perfil.
+- En ese perfil se mantienen las **acciones del administrador**: un administrador puede dar de baja cualquiera de esas publicaciones (con modal de confirmación).
+- Mi perfil muestra además cuántas **visitas** recibió y de cuántas personas.
+- **Scroll infinito** en Publicaciones: se reemplazó la paginación numerada. Al llegar al final de la lista se traen solas las 5 siguientes, sin botón; al terminar se avisa "Llegaste al final".
+- **Dashboard / Estadísticas**: tres gráficos nuevos, de tipos distintos a los anteriores, con el mismo lapso elegible:
+  - ingresos (log in) por usuario → **barras verticales**,
+  - visitas al perfil de cada usuario (sin contar las propias) → **área polar**,
+  - me gusta otorgados por día → **línea escalonada**.
+
+**Back**
+- Cada **login exitoso** se guarda en la colección `ingresos`.
+- `GET /usuarios/:id`: perfil de cualquier usuario para cualquiera con sesión. Si quien lo mira **no es el dueño**, se guarda la visita en la colección `visitas_perfil`.
+- `GET /usuarios/me/visitas`: visitas que recibió mi perfil.
+- Tres rutas nuevas de estadísticas (solo administradores): ingresos por usuario, visitas por perfil y me gusta por día.
 
 ### Ajustes de la entrega final
 
@@ -136,8 +154,10 @@ src/
 │   ├── roles.guard.ts      Guard global: @Roles('administrador') → 403 si no es admin
 │   ├── publico.decorator.ts        @Publico() para login, registro y health check
 │   └── usuario-actual.decorator.ts @UsuarioActual() lee el usuario del token
-├── usuarios/               Esquema Usuario, alta de cuentas, editar perfil y ABM de admin
-│   └── dto/                CrearUsuarioDto (registro + perfil), ActualizarPerfilDto
+├── usuarios/               Esquema Usuario, alta de cuentas, editar perfil, perfil de otros y ABM de admin
+│   ├── dto/                CrearUsuarioDto (registro + perfil), ActualizarPerfilDto
+│   ├── ingreso.schema.ts       Sprint 5: un documento por cada login exitoso
+│   └── visita-perfil.schema.ts Sprint 5: quién visitó qué perfil (nunca el propio)
 ├── publicaciones/          Publicaciones, me gusta y comentarios
 │   ├── dto/                CrearPublicacionDto, ListarPublicacionesDto, ComentarioDto, ListarComentariosDto
 │   ├── publicacion.schema.ts   titulo, mensaje, imagen, autor, likesCount, comentariosCount, eliminada
@@ -200,6 +220,18 @@ La respuesta nunca incluye la contraseña ni el `_id` crudo de Mongo.
 
 Un usuario deshabilitado recibe **403** con `codigo: "CUENTA_DESHABILITADA"` en el login y en cualquier pedido, aunque su token no haya vencido.
 
+**Endpoints del Sprint 5** (todos con token; los marcados *admin* responden **403** a un usuario común)
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| `GET` | `/usuarios/:id` | **200** perfil público `{ id, nombre, apellido, username, fechaNacimiento, descripcion, imagenUrl, perfil, activo }` (sin correo) y registra la visita si no es el propio · 404 no existe, o está deshabilitado y quien pide no es admin |
+| `GET` | `/usuarios/me/visitas` | **200** `{ total, visitantes }` visitas que recibió mi perfil y cuántas personas distintas |
+| `GET` | `/estadisticas/ingresos-por-usuario?desde=…&hasta=…` *admin* | **200** los 10 usuarios con más ingresos: `[{ usuarioId, username, nombre, apellido, cantidad }]` |
+| `GET` | `/estadisticas/visitas-por-perfil?desde=…&hasta=…` *admin* | **200** los 10 perfiles más visitados: `[{ usuarioId, username, nombre, apellido, cantidad, visitantes }]` |
+| `GET` | `/estadisticas/me-gusta?desde=…&hasta=…` *admin* | **200** `{ total, dias: [{ fecha, cantidad }] }` con todos los días del lapso (los vacíos en 0) |
+
+`POST /auth/login` ahora también guarda el ingreso (la respuesta no cambia).
+
 ### Frontend (`/frontend`)
 
 ```
@@ -216,21 +248,22 @@ src/app/
 │   ├── cargando/           Pantalla inicial (logo + spinner, mínimo 2 s): valida el token
 │   ├── auth/login/         Login (correo o usuario)
 │   ├── auth/registro/      Registro con foto de perfil
-│   ├── publicaciones/      Feed (orden, paginación numerada, me gusta, eliminar)
+│   ├── publicaciones/      Feed (orden, scroll infinito, me gusta, eliminar)
 │   ├── publicacion/        Detalle: publicación grande + Comentarios (escribir, editar, "Cargar más")
 │   ├── crear-publicacion/  Formulario con imagen opcional
-│   ├── perfil/             Mi perfil con las últimas 3 publicaciones
+│   ├── perfil/             Mi perfil y perfil de otros usuarios (/usuario/:id) con las últimas 3 publicaciones
 │   ├── editar-perfil/      Editar nombre, apellido, fecha de nacimiento, descripción y foto
 │   └── dashboard/          Panel de administración (rutas con loadChildren)
 │       ├── usuarios/       Listado, búsqueda, habilitar / deshabilitar
 │       ├── nuevo-usuario/  Alta con radio buttons Usuario / Administrador
-│       └── estadisticas/   Lapso elegible + 3 gráficos (dona, línea, barras) con ng2-charts
+│       └── estadisticas/   Lapso elegible + 6 gráficos (dona, línea, barras horizontales,
+│                           barras verticales, área polar, línea escalonada) con ng2-charts
 ├── layout/header/          Navbar
 └── shared/
     ├── components/         Dialogo, DialogoSesion (cuenta regresiva), FormularioUsuario,
-    │                       PublicacionCard y Paginacion
+    │                       y PublicacionCard
     ├── pipes/              tiempoRelativo, nombreCompleto, truncar
-    └── directives/         *appSoloAdmin, appConfirmar, appImagenFallback
+    └── directives/         *appSoloAdmin, appConfirmar, appImagenFallback y appScrollInfinito (Sprint 5)
 ```
 
 Rutas, todas con `loadComponent` (lazy loading):
@@ -239,7 +272,7 @@ Rutas, todas con `loadComponent` (lazy loading):
 |---|---|
 | `/cargando` (entrada de la app) | — |
 | `/login`, `/registro` | `guestGuard` |
-| `/publicaciones`, `/publicacion/:id`, `/crear-publicacion`, `/perfil`, `/perfil/editar` | `authGuard` |
+| `/publicaciones`, `/publicacion/:id`, `/crear-publicacion`, `/perfil`, `/perfil/editar`, `/usuario/:id` | `authGuard` |
 | `/dashboard/usuarios`, `/dashboard/usuarios/nuevo`, `/dashboard/estadisticas` | `authGuard` + `adminGuard` |
 
 ---
@@ -296,7 +329,7 @@ Los hosts salen del registro SRV y el `replicaSet` del registro TXT del cluster 
 | `lumendez`, `jpereyra`, `anarossi`, `msosa`, `camig`, `fbenitez`, `vlopez`, `nacosta`, `srodriguez` | usuario | `Clave1234` |
 | `tmolina` | usuario, **deshabilitado** (para probar la baja lógica) | `Clave1234` |
 
-Carga 46 publicaciones activas de los últimos 3 meses, una dada de baja, unos 190 me gusta y unos 130 comentarios repartidos en distintos días, para que el feed, la paginación y los gráficos del dashboard tengan datos. Los datos "aleatorios" usan una semilla fija: cada corrida genera exactamente lo mismo. `lumendez` tiene comentarios en sus publicaciones para ver Mi perfil completo. Los correos son `<usuario>@maxify.test`.
+Carga 46 publicaciones activas de los últimos 3 meses, una dada de baja, unos 190 me gusta y unos 130 comentarios repartidos en distintos días, y (Sprint 5) unos 190 ingresos y 260 visitas a perfiles de los últimos 60 días, para que el feed, el scroll infinito y los gráficos del dashboard tengan datos. Los datos "aleatorios" usan una semilla fija: cada corrida genera exactamente lo mismo. `lumendez` tiene comentarios en sus publicaciones para ver Mi perfil completo. Los correos son `<usuario>@maxify.test`.
 
 ### Variables de entorno del backend
 
@@ -387,9 +420,7 @@ Otras decisiones:
 
 **Sprint 2 – publicaciones**
 
-- **Paginación numerada** (reemplazó al botón "Ver más" original, a pedido): 5 publicaciones por página con « Anterior · 1 … 4 **5** 6 … 12 · Siguiente » y el texto "Mostrando 6–10 de 12 publicaciones". El servidor recorta con `offset = (página − 1) × 5` y `limit = 5`, y devuelve el `total` para calcular cuántas páginas hay. Reglas: "Anterior" y "Siguiente" se deshabilitan en la primera y en la última página; la página actual se resalta y tiene `aria-current="page"`; con más de 7 páginas se abrevia con "…" (siempre se ven la primera, la última, la actual y sus vecinas, y nunca un "…" que reemplace una sola página); con una sola página la barra no se muestra; al cambiar de página se sube al principio de la lista; al cambiar el orden se vuelve a la página 1.
-- **La página y el orden van en la URL** (`/publicaciones?pagina=2&orden=likes`): se conservan al recargar, al volver desde el detalle y con atrás/adelante del navegador. Un valor inválido (`?pagina=abc`) se toma como la página 1 y una página que no existe (`?pagina=99`, o la última se quedó vacía al eliminar) lleva a la última. Si se cambia de página antes de que llegue la respuesta anterior, ese pedido se cancela.
-- **La paginación es un componente reutilizable** (`Paginacion`, en `shared/`): recibe la página actual y el total con `input()` y avisa la elegida con `output()`; la página decide qué cargar.
+- **Paginación con `offset` y `limit`**: el servidor recorta y devuelve el `total`. Hasta el Sprint 4 el front mostraba una paginación numerada (página y orden en la URL); en el Sprint 5 se reemplazó por scroll infinito (ver más abajo). El orden sigue en la URL (`?orden=likes`).
 - **El orden lo hace el servidor** (`sort` de Mongo), no el front: ordenar en el navegador solo ordenaría lo ya cargado. Se desempata por `_id` para que el orden sea estable entre páginas.
 - **Me gusta en una colección propia** (`likes`) con **índice único** `(usuario, publicacion)`: la base de datos garantiza uno solo por usuario; si se repite, Mongo rechaza el alta (error 11000) y la API responde **409**.
 - **Contador `likesCount`** en la publicación, actualizado con `$inc` (atómico, como `reservar()` de clase): ordenar por me gusta es un `sort` simple, sin contar en cada pedido. Al quitar, la condición `likesCount > 0` evita negativos.
@@ -418,6 +449,19 @@ Otras decisiones:
 - **Modal de sesión con cuenta regresiva en vivo** (`DialogoSesion`): muestra `0:59`, `0:58`… y una barra de progreso. El tiempo se recalcula desde el `exp` del token cada 250 ms (no se descuenta de a uno), así coincide con la cookie aunque la pestaña haya estado en segundo plano. Si llega a 0, se cierra la sesión y aparece el modal "Tu sesión venció".
 - **Fondo con degradado cálido y trama de puntos** (`background-attachment: fixed`), con su versión para modo oscuro.
 - **Botón "+ Crear publicación"** con texto en la barra (en el celular queda solo el ícono).
+
+**Sprint 5 – recuperatorio**
+
+- **Scroll infinito con `IntersectionObserver`** (API del navegador, sin librerías), encapsulado en la directiva `appScrollInfinito`: se pone en un `<div>` vacío al final de la lista (el "centinela") y emite `(alcanzado)` cuando entra en pantalla, con 300 px de margen para pedir la tanda antes de llegar al final. No hace falta escuchar el evento `scroll` ni calcular alturas. El centinela solo existe mientras quedan publicaciones y no hay un pedido en curso: como se vuelve a crear después de cada tanda, si la lista es corta y sigue visible, dispara de nuevo solo.
+- **Las tandas se agregan, no reemplazan**: `cargarMas()` pide `offset` = cantidad de publicaciones que ya hay y concatena el resultado. Si alguien publicó mientras tanto, la lista del servidor se corre y podría repetirse una: se descartan por `id`. Al eliminar una publicación se descuenta del `total`, así el `offset` sigue coincidiendo. Al cambiar el orden, el feed arranca de cero.
+- **Un solo componente para Mi perfil y el perfil de otros**: `Perfil` recibe el `:id` de la ruta con `input()` (`withComponentInputBinding`). Sin id, o con el id propio, es Mi perfil (datos de la sesión, correo, botón Editar y visitas); con otro id pide el perfil a la API. `/usuario/<mi id>` redirige a `/perfil`. Un `effect()` vuelve a cargar cuando cambia el id, porque Angular reutiliza el componente al pasar de un perfil a otro.
+- **Perfil público sin correo**: el correo es un dato de contacto privado y solo se ve en el perfil propio. Un perfil deshabilitado solo lo ve un administrador (los demás reciben 404).
+- **Baja lógica desde el perfil**: el botón de dar de baja usa la directiva estructural `*appSoloAdmin` y el modal de `appConfirmar`; el servidor vuelve a validar que sea el autor o un administrador. Después se vuelven a pedir las últimas 3, así la cuarta sube a ocupar el lugar.
+- **Ingresos y visitas en colecciones propias** (`ingresos`, `visitas_perfil`), igual que los likes: un documento por evento con su `createdAt`. Así se pueden contar por usuario y por rango de fechas con una aggregation, y no se pierde el historial (un contador en el usuario no permitiría filtrar por fecha).
+- **Las visitas a uno mismo no se guardan** (lo pide la consigna): la API compara el id del perfil con el del token antes de crear la visita. Todas las visitas cuentan (si alguien entra tres veces, son tres), y el gráfico muestra también cuántas personas distintas fueron, con `$addToSet` + `$size`.
+- **Solo cuentan los logins exitosos**: el ingreso se guarda en `AuthService.login` después de validar la contraseña y que la cuenta esté habilitada. El registro no cuenta como ingreso.
+- **Me gusta por día con la misma aggregation que los comentarios por día**: las dos colecciones tienen `publicacion` y `createdAt`, así que el pipeline (`$match` por fecha → descartar publicaciones dadas de baja → `$group` por día en hora argentina) y el completado de días vacíos están en métodos privados que usan los dos gráficos. Como quitar un me gusta borra el documento, el gráfico cuenta los me gusta que siguen vigentes.
+- **Tipos de gráfico distintos**: barras verticales, área polar y línea escalonada (`stepped`), para no repetir la dona, la línea y las barras horizontales del Sprint 4.
 
 **Sprint 4 – administración, estadísticas, PWA**
 

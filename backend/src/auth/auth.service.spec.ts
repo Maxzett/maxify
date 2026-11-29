@@ -12,6 +12,7 @@ describe('AuthService', () => {
     registrar: jest.fn(),
     buscarParaLogin: jest.fn(),
     presentar: jest.fn(),
+    registrarIngreso: jest.fn(),
   };
   const jwt = { sign: jest.fn().mockReturnValue('token-de-prueba') };
 
@@ -85,5 +86,15 @@ describe('AuthService', () => {
       token: 'token-de-prueba',
       usuario: { id: '1', username: 'lumendez' },
     });
+    // Sprint 5: el login exitoso queda registrado para las estadísticas.
+    expect(usuarios.registrarIngreso).toHaveBeenCalledWith('1');
+  });
+
+  it('un login fallido no registra ingreso', async () => {
+    usuarios.buscarParaLogin.mockResolvedValue(null);
+    await expect(
+      servicio.login({ identificador: 'nadie', password: 'Clave1234' }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(usuarios.registrarIngreso).not.toHaveBeenCalled();
   });
 });
