@@ -3,8 +3,8 @@ import { Schema as MongooseSchema, Types } from 'mongoose';
 import type { HydratedDocument } from 'mongoose';
 import { UsuarioMongo } from './usuario.schema';
 
-// Sprint 5: un documento cada vez que alguien abre el perfil de OTRO usuario
-// (las visitas a uno mismo no se guardan). La fecha es createdAt.
+// Un documento cada vez que alguien abre el perfil de OTRO usuario (las
+// visitas a uno mismo no se guardan). La fecha es createdAt.
 @Schema({
   collection: 'visitas_perfil',
   versionKey: false,

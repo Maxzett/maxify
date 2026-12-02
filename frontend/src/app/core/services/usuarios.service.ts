@@ -20,13 +20,13 @@ export class UsuariosService {
       .pipe(tap((usuario) => this.auth.actualizarUsuario(usuario)));
   }
 
-  // Sprint 5: perfil de otro usuario. El servidor registra la visita
+  // Perfil de otro usuario. El servidor registra la visita
   // (si no es el propio) y responde 404 si no existe o está deshabilitado.
   verPerfil(id: string): Observable<PerfilPublico> {
     return this.http.get<PerfilPublico>(`${this.url}/${id}`);
   }
 
-  // Sprint 5: cuántas visitas recibió mi perfil.
+  // Cuántas visitas recibió mi perfil.
   visitasDeMiPerfil(): Observable<ResumenVisitas> {
     return this.http.get<ResumenVisitas>(`${this.url}/me/visitas`);
   }

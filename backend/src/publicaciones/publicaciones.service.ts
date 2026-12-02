@@ -8,20 +8,20 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, isObjectIdOrHexString } from 'mongoose';
 import type { SortOrder } from 'mongoose';
-import type { UsuarioToken } from '../auth/usuario-token';
+import type { UsuarioToken } from '../auth/interfaces/usuario-token';
 import { ImagenesService } from '../imagenes/imagenes.service';
-import type { UsuarioDocument } from '../usuarios/usuario.schema';
-import { ComentariosService } from './comentarios.service';
+import type { UsuarioDocument } from '../usuarios/schemas/usuario.schema';
+import { ComentariosService } from './comentarios/comentarios.service';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
-import { LikeMongo } from './like.schema';
+import { LikeMongo } from './schemas/like.schema';
 import { presentarAutor } from './presentar-autor';
 import type {
   EstadoMeGusta,
   PaginaPublicaciones,
   Publicacion,
-} from './publicacion';
-import { PublicacionMongo } from './publicacion.schema';
+} from './interfaces/publicacion';
+import { PublicacionMongo } from './schemas/publicacion.schema';
 
 // Publicación con el autor ya cargado por populate().
 type PublicacionConAutor = Omit<PublicacionMongo, 'autor'> & {
@@ -40,9 +40,8 @@ export class PublicacionesService {
     private readonly imagenes: ImagenesService,
   ) {}
 
-  // Crea la publicación a nombre del usuario del token.
-  // Mismo flujo que crear() de la clase 11: si el alta falla después de subir
-  // la imagen, se borra de Cloudinary para no dejarla huérfana.
+  // Crea la publicación a nombre del usuario del token. Si el alta falla
+  // después de subir la imagen, se borra de Cloudinary para no dejarla huérfana.
   async crear(
     datos: CrearPublicacionDto,
     usuario: UsuarioToken,
@@ -155,7 +154,7 @@ export class PublicacionesService {
         throw new ConflictException('Ya le diste me gusta a esta publicación');
       throw error;
     }
-    // Actualización atómica del contador, como reservar() en la clase 10.
+    // $inc actualiza el contador en forma atómica (sin leer y volver a guardar).
     const actualizada = await this.modelo
       .findByIdAndUpdate(id, { $inc: { likesCount: 1 } }, { new: true })
       .exec();

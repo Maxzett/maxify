@@ -18,7 +18,7 @@ import { EstadisticasService } from '../../../core/services/estadisticas.service
 import { NotificacionesService } from '../../../core/services/notificaciones.service';
 import { TruncarPipe } from '../../../shared/pipes/truncar.pipe';
 
-// Escala de tonos tierra del diseño "Cálido editorial".
+// Paleta de los gráficos (tonos tierra del tema de la app).
 const PALETA = [
   '#C2410C',
   '#E08A5A',
@@ -54,7 +54,7 @@ function haceDias(dias: number): string {
 const diaMes = (fecha: string) => `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`;
 
 // Dashboard / Estadísticas: seis gráficos de tipos distintos para el lapso
-// elegido (tres del Sprint 4 y tres del Sprint 5). Cada cambio de fechas
+// elegido. Cada cambio de fechas
 // vuelve a pedir todos los datos en paralelo con forkJoin.
 @Component({
   selector: 'app-estadisticas',
@@ -84,7 +84,6 @@ export class Estadisticas {
   publicaciones = signal<PublicacionesPorUsuario[]>([]);
   comentarios = signal<ComentariosPorDia>({ total: 0, dias: [] });
   porPublicacion = signal<ComentariosPorPublicacion[]>([]);
-  // Sprint 5
   ingresos = signal<IngresosPorUsuario[]>([]);
   visitas = signal<VisitasPorPerfil[]>([]);
   meGusta = signal<MeGustaPorDia>({ total: 0, dias: [] });
@@ -201,8 +200,6 @@ export class Estadisticas {
       y: { ticks: { color: this.colorTexto }, grid: { display: false } },
     },
   };
-
-  // ---------------------------------------------------------------- Sprint 5
 
   // Gráfico 4 (barras verticales): ingresos (login) por usuario.
   graficoIngresos = computed<ChartConfiguration<'bar'>['data']>(() => ({

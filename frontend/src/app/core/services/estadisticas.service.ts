@@ -34,8 +34,6 @@ export class EstadisticasService {
     });
   }
 
-  // ---- Sprint 5 ----
-
   ingresosPorUsuario(rango: RangoFechas): Observable<IngresosPorUsuario[]> {
     return this.http.get<IngresosPorUsuario[]>(`${this.url}/ingresos-por-usuario`, {
       params: { ...rango },

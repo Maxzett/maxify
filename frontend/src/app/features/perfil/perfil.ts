@@ -24,9 +24,9 @@ const COMENTARIOS_POR_PUBLICACION = 3;
 
 // Pantalla Perfil. Un mismo componente para dos rutas:
 //   /perfil        → Mi perfil (datos de la sesión, botón Editar, mis visitas).
-//   /usuario/:id   → Sprint 5: perfil de otro usuario (se pide a la API, que
-//                    registra la visita). Se llega tocando el nombre o la foto.
-// En los dos casos se muestran los datos y las últimas 3 publicaciones con sus
+//   /usuario/:id   → perfil de otro usuario (se pide a la API, que registra
+//                    la visita). Se llega tocando el nombre o la foto.
+// En los dos casos se muestran los datos y las últimas publicaciones con sus
 // comentarios. Un administrador puede dar de baja esas publicaciones.
 @Component({
   selector: 'app-perfil',
@@ -71,7 +71,7 @@ export class Perfil {
   cargando = signal(false);
   error = signal<string | null>(null);
 
-  // Sprint 5: visitas que recibió mi perfil (solo en el propio).
+  // Visitas que recibió mi perfil (solo en el propio).
   visitas = signal<ResumenVisitas | null>(null);
 
   constructor() {
@@ -167,7 +167,7 @@ export class Perfil {
   }
 
   // Baja lógica (el servidor vuelve a validar que sea el autor o un admin).
-  // Después se piden de nuevo las últimas 3: la cuarta sube a ocupar el lugar.
+  // Después se vuelven a pedir las últimas: la siguiente sube a ocupar el lugar.
   eliminar(publicacion: Publicacion): void {
     this.publicacionesService.eliminar(publicacion.id).subscribe({
       next: () => {

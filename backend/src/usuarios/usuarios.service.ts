@@ -9,14 +9,18 @@ import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { Model, Types, isObjectIdOrHexString } from 'mongoose';
 import type { RegistroDto } from '../auth/dto/registro.dto';
-import type { UsuarioToken } from '../auth/usuario-token';
+import type { UsuarioToken } from '../auth/interfaces/usuario-token';
 import { ImagenesService } from '../imagenes/imagenes.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
-import { IngresoMongo } from './ingreso.schema';
-import type { PerfilPublico, ResumenVisitas, Usuario } from './usuario';
-import { UsuarioMongo } from './usuario.schema';
-import type { Perfil, UsuarioDocument } from './usuario.schema';
-import { VisitaPerfilMongo } from './visita-perfil.schema';
+import { IngresoMongo } from './schemas/ingreso.schema';
+import type {
+  PerfilPublico,
+  ResumenVisitas,
+  Usuario,
+} from './interfaces/usuario';
+import { UsuarioMongo } from './schemas/usuario.schema';
+import type { Perfil, UsuarioDocument } from './schemas/usuario.schema';
+import { VisitaPerfilMongo } from './schemas/visita-perfil.schema';
 
 export interface NuevoUsuario {
   nombre: string;
@@ -181,7 +185,7 @@ export class UsuariosService {
     return this.presentar(usuario);
   }
 
-  // Sprint 5: perfil de otro usuario (o el propio) para la pantalla Perfil.
+  // Perfil de otro usuario (o el propio) para la pantalla Perfil.
   // - Una cuenta deshabilitada solo la puede ver un administrador.
   // - Si quien mira NO es el dueño del perfil, se guarda la visita.
   async verPerfil(id: string, visitante: UsuarioToken): Promise<PerfilPublico> {
@@ -203,7 +207,7 @@ export class UsuariosService {
     return publico;
   }
 
-  // Sprint 5: visitas que recibió el perfil del usuario logueado (Mi perfil).
+  // Visitas que recibió el perfil del usuario logueado (Mi perfil).
   async resumenVisitas(id: string): Promise<ResumenVisitas> {
     const perfil = new Types.ObjectId(id);
     const [total, visitantes] = await Promise.all([
@@ -213,7 +217,7 @@ export class UsuariosService {
     return { total, visitantes: visitantes.length };
   }
 
-  // Sprint 5: guarda un ingreso cada vez que el login sale bien
+  // Guarda un ingreso cada vez que el login sale bien
   // (lo usa AuthService.login para el gráfico "ingresos por usuario").
   async registrarIngreso(id: string): Promise<void> {
     await this.ingresos.create({ usuario: new Types.ObjectId(id) });

@@ -1,9 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
-
-// Igual que en ListarPublicacionesDto: solo se convierten los dígitos.
-const aNumero = ({ value }: { value: unknown }) =>
-  typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+import { aNumero } from '../../../common/transformaciones';
 
 // GET /publicaciones/:id/comentarios?offset=0&limit=5
 export class ListarComentariosDto {

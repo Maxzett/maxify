@@ -1,6 +1,7 @@
 // Seed de datos de demostración.
 //
-// BORRA y vuelve a cargar usuarios, publicaciones, me gusta y comentarios.
+// BORRA y vuelve a cargar usuarios, publicaciones, me gusta, comentarios,
+// ingresos y visitas a perfiles.
 //
 // Uso (desde /backend):
 //   npm run seed        → MongoDB local (MONGODB_URI de .env). Solo acepta
@@ -266,7 +267,7 @@ publicaciones.forEach((p, i) => {
 });
 
 // ---------------------------------------------------------------------------
-// Sprint 5: ingresos (logins) y visitas a perfiles de los últimos 60 días.
+// Ingresos (logins) y visitas a perfiles de los últimos 60 días.
 // Los que más publican ("peso") también entran y son visitados más seguido.
 // Nunca hay visitas a uno mismo (igual que en la API).
 // ---------------------------------------------------------------------------

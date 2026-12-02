@@ -11,9 +11,8 @@ import { vencimientoDelToken } from '../utils/jwt';
 import { AuthService } from './auth.service';
 import { NotificacionesService } from './notificaciones.service';
 
-// Cuánto antes del vencimiento del token aparece el aviso. La consigna pedía
-// 5 de 15 minutos; para la corrección final el token dura 3 minutos y el
-// aviso aparece cuando queda 1 minuto.
+// Cuánto antes del vencimiento del token aparece el aviso para extender la
+// sesión. La duración del token la define el backend (DURACION_TOKEN).
 export const AVISO_ANTES_MS = 60 * 1000;
 
 // Controla el tiempo de la sesión: programa el modal "¿extender sesión?" y,
@@ -46,7 +45,7 @@ export class SesionService {
       this.vencer();
       return;
     }
-    // Ej.: token de 3 min → el aviso sale a los 2 min y el cierre a los 3.
+    // El aviso sale AVISO_ANTES_MS antes del vencimiento y el cierre, al vencer.
     this.aviso = setTimeout(() => this.preguntar(vence), Math.max(restante - AVISO_ANTES_MS, 0));
     this.vencimiento = setTimeout(() => this.vencer(), restante);
   }

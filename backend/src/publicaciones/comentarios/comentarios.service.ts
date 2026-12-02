@@ -6,14 +6,14 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, isObjectIdOrHexString } from 'mongoose';
-import type { UsuarioToken } from '../auth/usuario-token';
-import type { UsuarioDocument } from '../usuarios/usuario.schema';
-import { ComentarioMongo } from './comentario.schema';
+import type { UsuarioToken } from '../../auth/interfaces/usuario-token';
+import type { UsuarioDocument } from '../../usuarios/schemas/usuario.schema';
+import { ComentarioMongo } from '../schemas/comentario.schema';
 import { ComentarioDto } from './dto/comentario.dto';
 import { ListarComentariosDto } from './dto/listar-comentarios.dto';
-import { presentarAutor } from './presentar-autor';
-import type { Comentario, PaginaComentarios } from './publicacion';
-import { PublicacionMongo } from './publicacion.schema';
+import { presentarAutor } from '../presentar-autor';
+import type { Comentario, PaginaComentarios } from '../interfaces/publicacion';
+import { PublicacionMongo } from '../schemas/publicacion.schema';
 
 // Comentario con el autor ya cargado por populate().
 type ComentarioConAutor = Omit<ComentarioMongo, 'autor'> & {
@@ -99,7 +99,7 @@ export class ComentariosService {
   }
 
   // Devuelve, por id de publicación, sus últimos "cantidad" comentarios
-  // (Mi perfil los muestra debajo de cada publicación).
+  // (la pantalla Perfil los muestra debajo de cada publicación).
   async ultimosPorPublicacion(
     ids: Types.ObjectId[],
     cantidad: number,

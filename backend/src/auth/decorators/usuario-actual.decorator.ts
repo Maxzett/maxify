@@ -1,6 +1,8 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import type { RequestConUsuario } from './jwt-auth.guard';
-import type { UsuarioToken } from './usuario-token';
+import type {
+  RequestConUsuario,
+  UsuarioToken,
+} from '../interfaces/usuario-token';
 
 // @UsuarioActual() en un parámetro del controller devuelve el usuario del
 // token, que el JwtAuthGuard dejó en request.usuario.

@@ -1,9 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
-
-// Recorta espacios al principio y al final (multipart envía todo como texto).
-const recortar = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
+import { recortar } from '../../common/transformaciones';
 
 export const MAX_TITULO = 100;
 export const MAX_MENSAJE = 1000;

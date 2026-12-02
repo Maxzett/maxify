@@ -3,9 +3,9 @@ import { Schema as MongooseSchema, Types } from 'mongoose';
 import type { HydratedDocument } from 'mongoose';
 import { UsuarioMongo } from './usuario.schema';
 
-// Sprint 5: un documento por cada login exitoso (la fecha es createdAt).
-// Se guarda como colección propia, igual que los "me gusta", para poder
-// contarlos por usuario y por rango de fechas con una aggregation.
+// Un documento por cada login exitoso (la fecha es createdAt). Se guarda
+// como colección propia, igual que los "me gusta", para poder contarlos por
+// usuario y por rango de fechas con una aggregation.
 @Schema({
   collection: 'ingresos',
   versionKey: false,

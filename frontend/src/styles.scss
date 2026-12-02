@@ -1,7 +1,7 @@
 @use '@angular/material' as mat;
 
 // ============================================================
-// Tema "Cálido editorial" de Maxify
+// Tema de Maxify
 // Las variables CSS son la única fuente de colores: los componentes
 // propios y los de Angular Material leen de acá, así el modo oscuro
 // solo tiene que redefinirlas.
@@ -123,7 +123,7 @@ html {
     )
   );
 
-  // Toasts oscuros como en los bocetos.
+  // Toasts oscuros.
   @include mat.snack-bar-overrides(
     (
       container-color: #292524,
@@ -209,7 +209,7 @@ h3,
   width: 100%;
 }
 
-// Toast de error con el borde rojo suave del boceto.
+// Toast de error con un borde rojo suave.
 .toast-error {
   --mat-snack-bar-container-color: var(--color-superficie);
   --mat-snack-bar-supporting-text-color: var(--color-texto);

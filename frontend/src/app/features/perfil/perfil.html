@@ -68,7 +68,7 @@
             <dt>Fecha de nacimiento</dt>
             <dd>{{ usuario.fechaNacimiento | date: 'dd/MM/yyyy' }}</dd>
           </div>
-          <!-- Sprint 5: visitas que otros usuarios hicieron a mi perfil -->
+          <!-- Visitas que otros usuarios hicieron a mi perfil -->
           @if (esPropio() && visitas(); as visitas) {
             <div>
               <dt>Visitas a tu perfil</dt>
@@ -175,7 +175,7 @@
 
               @for (comentario of publicacion.comentarios; track comentario.id) {
                 <div class="comentario">
-                  <!-- Sprint 5: nombre y foto llevan al perfil del autor -->
+                  <!-- Nombre y foto llevan al perfil del autor -->
                   <a class="enlace-avatar" [routerLink]="enlacePerfil(comentario.autor)">
                     @if (comentario.autor?.imagenUrl) {
                       <img

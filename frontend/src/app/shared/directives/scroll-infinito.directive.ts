@@ -1,6 +1,6 @@
 import { Directive, ElementRef, OnDestroy, OnInit, inject, output } from '@angular/core';
 
-// Sprint 5 – Directiva de atributo para el scroll infinito:
+// Directiva de atributo para el scroll infinito:
 //   <div appScrollInfinito (alcanzado)="servicio.cargarMas()"></div>
 // Se pone en un elemento "centinela" al final de la lista. Con un
 // IntersectionObserver (API del navegador) detecta cuándo ese elemento entra

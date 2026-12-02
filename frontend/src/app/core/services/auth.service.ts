@@ -7,12 +7,12 @@ import { borrarCookie, guardarCookie, leerCookie } from '../utils/cookies';
 import { vencimientoDelToken } from '../utils/jwt';
 
 const COOKIE_TOKEN = 'maxify_token';
-// Claves que usaban las versiones anteriores (token y usuario en localStorage).
+// Claves de localStorage que ya no se usan (antes el token se guardaba ahí).
+// Se borran al iniciar para no dejar datos de sesión viejos en el navegador.
 const CLAVES_VIEJAS = ['maxify_token', 'maxify_usuario'];
 
 // Servicio singleton: guarda el token en una cookie que vence junto con el
-// JWT y expone el usuario y el token como signals de solo lectura (mismo
-// patrón que en clase). Los datos del usuario no se guardan en el navegador:
+// JWT y expone el usuario y el token como signals de solo lectura. Los datos del usuario no se guardan en el navegador:
 // al recargar, la pantalla Cargando los vuelve a pedir con /auth/autorizar.
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -104,7 +104,6 @@ export class AuthService {
   }
 
   private leerTokenGuardado(): string | null {
-    // Limpieza de versiones anteriores, que guardaban todo en localStorage.
     try {
       CLAVES_VIEJAS.forEach((clave) => localStorage.removeItem(clave));
     } catch {

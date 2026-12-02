@@ -148,23 +148,28 @@ Es un **monorepo con dos proyectos independientes**, cada uno con su `package.js
 src/
 ├── main.ts                 ValidationPipe global + CORS (FRONTEND_ORIGIN)
 ├── app.module.ts           Carga el .env con loadEnvFile y conecta Mongo
+├── app.controller.ts       GET / (health check público)
+├── common/
+│   └── transformaciones.ts recortar, minusculas, aNumero (para @Transform de los DTOs)
 ├── auth/                   Registro, login, autorizar y refrescar (bcrypt + JWT)
 │   ├── dto/                RegistroDto, LoginDto (class-validator)
-│   ├── jwt-auth.guard.ts   Guard global: exige el token y que la cuenta siga habilitada
-│   ├── roles.guard.ts      Guard global: @Roles('administrador') → 403 si no es admin
-│   ├── publico.decorator.ts        @Publico() para login, registro y health check
-│   └── usuario-actual.decorator.ts @UsuarioActual() lee el usuario del token
-├── usuarios/               Esquema Usuario, alta de cuentas, editar perfil, perfil de otros y ABM de admin
+│   ├── guards/             JwtAuthGuard (token + cuenta habilitada) y RolesGuard (@Roles → 403), ambos globales
+│   ├── decorators/         @Publico(), @Roles(), @UsuarioActual()
+│   ├── interfaces/         UsuarioToken (payload del JWT), RequestConUsuario, Sesion
+│   └── excepciones/        cuentaDeshabilitada() → 403 con código CUENTA_DESHABILITADA
+├── usuarios/               Alta de cuentas, editar perfil, perfil de otros y ABM de admin
 │   ├── dto/                CrearUsuarioDto (registro + perfil), ActualizarPerfilDto
-│   ├── ingreso.schema.ts       Sprint 5: un documento por cada login exitoso
-│   └── visita-perfil.schema.ts Sprint 5: quién visitó qué perfil (nunca el propio)
-├── publicaciones/          Publicaciones, me gusta y comentarios
-│   ├── dto/                CrearPublicacionDto, ListarPublicacionesDto, ComentarioDto, ListarComentariosDto
-│   ├── publicacion.schema.ts   titulo, mensaje, imagen, autor, likesCount, comentariosCount, eliminada
-│   ├── like.schema.ts          un documento por "me gusta" (índice único)
-│   ├── comentario.schema.ts    publicacion, autor, mensaje, modificado, fecha
-│   ├── comentarios.controller.ts / comentarios.service.ts   crear, editar y listar paginado
-│   └── estadisticas.controller.ts / estadisticas.service.ts aggregations para los gráficos (solo admin)
+│   ├── schemas/            usuario, ingreso (un documento por login) y visita-perfil (nunca el propio)
+│   └── interfaces/         Usuario, PerfilPublico, ResumenVisitas
+├── publicaciones/          Publicaciones y me gusta
+│   ├── dto/                CrearPublicacionDto, ListarPublicacionesDto
+│   ├── schemas/            publicacion, like (índice único usuario + publicación) y comentario
+│   ├── interfaces/         Publicacion, Comentario, PaginaPublicaciones, EstadoMeGusta…
+│   ├── comentarios/        Controller + service (crear, editar y listar paginado) y sus DTOs
+│   └── presentar-autor.ts  Datos públicos del autor (compartido con comentarios)
+├── estadisticas/           Módulo propio: aggregations para los 6 gráficos (solo admin)
+│   ├── dto/                RangoFechasDto (desde / hasta)
+│   └── interfaces/         Formato de respuesta de cada gráfico
 └── imagenes/               ImagenesService: Multer → Sharp (WebP) → Cloudinary
 ```
 

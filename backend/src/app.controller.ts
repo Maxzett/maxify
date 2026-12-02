@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { Publico } from './auth/publico.decorator';
+import { Publico } from './auth/decorators/publico.decorator';
 
 // Ruta raíz: sirve para comprobar que la API está levantada
 // (Render la usa como health check).

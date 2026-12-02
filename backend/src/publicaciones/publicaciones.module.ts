@@ -2,16 +2,18 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ImagenesModule } from '../imagenes/imagenes.module';
 import { UsuariosModule } from '../usuarios/usuarios.module';
-import { ComentarioMongo, ComentarioSchema } from './comentario.schema';
-import { ComentariosController } from './comentarios.controller';
-import { ComentariosService } from './comentarios.service';
-import { EstadisticasController } from './estadisticas.controller';
-import { EstadisticasService } from './estadisticas.service';
-import { LikeMongo, LikeSchema } from './like.schema';
-import { PublicacionMongo, PublicacionSchema } from './publicacion.schema';
+import { ComentariosController } from './comentarios/comentarios.controller';
+import { ComentariosService } from './comentarios/comentarios.service';
 import { PublicacionesController } from './publicaciones.controller';
 import { PublicacionesService } from './publicaciones.service';
+import { ComentarioMongo, ComentarioSchema } from './schemas/comentario.schema';
+import { LikeMongo, LikeSchema } from './schemas/like.schema';
+import {
+  PublicacionMongo,
+  PublicacionSchema,
+} from './schemas/publicacion.schema';
 
+// Publicaciones, "me gusta" y comentarios.
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -24,11 +26,9 @@ import { PublicacionesService } from './publicaciones.service';
     // Subida de la imagen de la publicación a Cloudinary.
     ImagenesModule,
   ],
-  controllers: [
-    PublicacionesController,
-    ComentariosController,
-    EstadisticasController,
-  ],
-  providers: [PublicacionesService, ComentariosService, EstadisticasService],
+  controllers: [PublicacionesController, ComentariosController],
+  providers: [PublicacionesService, ComentariosService],
+  // Los modelos se exportan para que EstadisticasModule los use.
+  exports: [MongooseModule],
 })
 export class PublicacionesModule {}

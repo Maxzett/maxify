@@ -7,8 +7,8 @@ import {
 } from '@nestjs/common';
 import { finalize } from 'rxjs';
 
-// Igual que el PortadasInterceptor de la clase 11: se ejecuta antes de Multer
-// y limita cuántas subidas se procesan a la vez en esta instancia.
+// Se ejecuta antes de Multer y limita cuántas subidas se procesan a la vez
+// en esta instancia (cada imagen se carga entera en memoria).
 @Injectable()
 export class ImagenesInterceptor implements NestInterceptor {
   private activas = 0;

@@ -2,62 +2,27 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import type { PipelineStage } from 'mongoose';
-import { IngresoMongo } from '../usuarios/ingreso.schema';
-import { VisitaPerfilMongo } from '../usuarios/visita-perfil.schema';
-import { ComentarioMongo } from './comentario.schema';
+import { ComentarioMongo } from '../publicaciones/schemas/comentario.schema';
+import { LikeMongo } from '../publicaciones/schemas/like.schema';
+import { PublicacionMongo } from '../publicaciones/schemas/publicacion.schema';
+import { IngresoMongo } from '../usuarios/schemas/ingreso.schema';
+import { VisitaPerfilMongo } from '../usuarios/schemas/visita-perfil.schema';
 import { RangoFechasDto } from './dto/rango-fechas.dto';
-import { LikeMongo } from './like.schema';
-import { PublicacionMongo } from './publicacion.schema';
+import type {
+  CantidadPorDia,
+  ComentariosPorPublicacion,
+  IngresosPorUsuario,
+  PublicacionesPorUsuario,
+  VisitasPorPerfil,
+} from './interfaces/estadisticas';
 
 // Los días se cuentan con la hora de Argentina (UTC-3), no en UTC: un
 // comentario de las 22 h del día 5 cuenta para el 5, no para el 6.
 const ZONA = '-03:00';
 const MAX_DIAS = 366;
+// Cuántas publicaciones / usuarios muestran los rankings (los de más cantidad).
 const MAX_PUBLICACIONES = 10;
-// Sprint 5: cuántos usuarios se muestran en ingresos y visitas (los de más).
 const MAX_USUARIOS = 10;
-// Los $lookup usan los nombres de las colecciones (fijos en cada @Schema).
-
-export interface PublicacionesPorUsuario {
-  usuarioId: string;
-  username: string;
-  nombre: string;
-  apellido: string;
-  cantidad: number;
-}
-
-// Comentarios por día y (Sprint 5) me gusta por día comparten el formato.
-export interface CantidadPorDia {
-  total: number;
-  dias: { fecha: string; cantidad: number }[];
-}
-
-export interface ComentariosPorPublicacion {
-  publicacionId: string;
-  titulo: string;
-  autor: string;
-  cantidad: number;
-}
-
-// Sprint 5: ingresos (logins) de cada usuario en el lapso.
-export interface IngresosPorUsuario {
-  usuarioId: string;
-  username: string;
-  nombre: string;
-  apellido: string;
-  cantidad: number;
-}
-
-// Sprint 5: visitas que recibió el perfil de cada usuario en el lapso.
-export interface VisitasPorPerfil {
-  usuarioId: string;
-  username: string;
-  nombre: string;
-  apellido: string;
-  cantidad: number;
-  // Personas distintas que lo visitaron.
-  visitantes: number;
-}
 
 // Resultado del $group por día: _id = 'AAAA-MM-DD'.
 interface GrupoDia {
@@ -65,7 +30,8 @@ interface GrupoDia {
   cantidad: number;
 }
 
-// Aggregations de Mongo ($match por rango de fechas + $group). Solo cuentan
+// Aggregations de Mongo ($match por rango de fechas + $group). Los $lookup
+// usan los nombres de las colecciones (fijos en cada @Schema). Solo cuentan
 // publicaciones activas y comentarios / likes de publicaciones activas: lo
 // dado de baja deja de estar disponible también en las estadísticas.
 @Injectable()
@@ -75,7 +41,6 @@ export class EstadisticasService {
     private readonly publicaciones: Model<PublicacionMongo>,
     @InjectModel(ComentarioMongo.name)
     private readonly comentarios: Model<ComentarioMongo>,
-    // Sprint 5
     @InjectModel(LikeMongo.name)
     private readonly likes: Model<LikeMongo>,
     @InjectModel(IngresoMongo.name)
@@ -148,8 +113,6 @@ export class EstadisticasService {
       },
     ]);
   }
-
-  // ---------------------------------------------------------------- Sprint 5
 
   // Gráfico 4: cuántas veces ingresó (login) cada usuario en el lapso.
   async ingresosPorUsuario(

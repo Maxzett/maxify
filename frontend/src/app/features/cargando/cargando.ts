@@ -7,7 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { NotificacionesService } from '../../core/services/notificaciones.service';
 
 // Tiempo mínimo en pantalla: la validación suele tardar milisegundos y la
-// pantalla pasaría desapercibida (pedido del docente: 2 segundos).
+// pantalla pasaría desapercibida.
 const DURACION_MINIMA_MS = 2000;
 
 // Pantalla de carga: solo el logo y un spinner mientras se valida el token

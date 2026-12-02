@@ -1,5 +1,5 @@
-import type { UsuarioDocument } from '../usuarios/usuario.schema';
-import type { AutorResumen } from './publicacion';
+import type { UsuarioDocument } from '../usuarios/schemas/usuario.schema';
+import type { AutorResumen } from './interfaces/publicacion';
 
 // Datos públicos del autor de una publicación o comentario (populate('autor')).
 // Lo comparten PublicacionesService y ComentariosService.

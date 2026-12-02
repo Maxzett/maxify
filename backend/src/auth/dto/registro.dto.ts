@@ -9,12 +9,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-
-// Recorta espacios al principio y al final (multipart envía todo como texto).
-const recortar = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
-const minusculas = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim().toLowerCase() : value;
+import { minusculas, recortar } from '../../common/transformaciones';
 
 // Los decoradores se aplican de abajo hacia arriba: el que está pegado a la
 // propiedad se evalúa primero. Con stopAtFirstError (main.ts) solo se informa

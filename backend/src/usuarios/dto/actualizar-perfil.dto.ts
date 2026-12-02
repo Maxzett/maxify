@@ -7,9 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-
-const recortar = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
+import { recortar } from '../../common/transformaciones';
 
 // PATCH /usuarios/me (multipart). Todos los campos son opcionales: solo se
 // cambia lo que llega. Correo y nombre de usuario no se editan porque viajan

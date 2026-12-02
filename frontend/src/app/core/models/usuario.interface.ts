@@ -26,10 +26,10 @@ export interface TokenRefrescado {
   token: string;
 }
 
-// Sprint 5: perfil de otro usuario (GET /usuarios/:id). Sin correo ni fecha de alta.
+// Perfil de otro usuario (GET /usuarios/:id). Sin correo ni fecha de alta.
 export type PerfilPublico = Omit<Usuario, 'correo' | 'creadoEn'>;
 
-// Sprint 5: visitas que recibió mi perfil (GET /usuarios/me/visitas).
+// Visitas que recibió mi perfil (GET /usuarios/me/visitas).
 export interface ResumenVisitas {
   total: number;
   visitantes: number;
