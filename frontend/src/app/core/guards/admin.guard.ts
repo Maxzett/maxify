@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { NotificacionesService } from '../services/notificaciones.service';
 
-// Dashboard: solo administradores (mismo estilo que authAdminGuard de clase).
+// Dashboard: solo administradores.
 // Va después de authGuard en canActivate, así que acá ya hay sesión validada.
 // El backend vuelve a controlar el perfil en cada pedido (403).
 export const adminGuard: CanActivateFn = () => {

@@ -11,8 +11,7 @@ import sharp from 'sharp';
 
 export const MAX_IMAGEN_BYTES = 5 * 1024 * 1024;
 
-// Mismo flujo que el PortadasService de la clase 11, pero genérico:
-// lo usan el registro (foto de perfil) y, más adelante, las publicaciones.
+// Procesamiento de imágenes, compartido por fotos de perfil y publicaciones:
 // Multer en memoria → validación de firma → Sharp a WebP → Cloudinary.
 @Injectable()
 export class ImagenesService {

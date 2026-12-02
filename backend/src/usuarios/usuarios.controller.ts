@@ -12,9 +12,9 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
-import { Roles } from '../auth/roles.decorator';
-import { UsuarioActual } from '../auth/usuario-actual.decorator';
-import type { UsuarioToken } from '../auth/usuario-token';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { UsuarioActual } from '../auth/decorators/usuario-actual.decorator';
+import type { UsuarioToken } from '../auth/interfaces/usuario-token';
 import { ImagenesInterceptor } from '../imagenes/imagenes.interceptor';
 import { MAX_IMAGEN_BYTES } from '../imagenes/imagenes.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
@@ -52,14 +52,14 @@ export class UsuariosController {
     return this.usuariosService.actualizarPerfil(usuario.sub, datos, foto);
   }
 
-  // Sprint 5: visitas que recibió mi perfil → { total, visitantes }.
+  // Visitas que recibió mi perfil → { total, visitantes }.
   // Va antes de ':id' para que "me" no se tome como un id.
   @Get('me/visitas')
   visitasDeMiPerfil(@UsuarioActual() usuario: UsuarioToken) {
     return this.usuariosService.resumenVisitas(usuario.sub);
   }
 
-  // Sprint 5: perfil de cualquier usuario (cualquiera con sesión). Si quien
+  // Perfil de cualquier usuario (cualquiera con sesión). Si quien
   // mira no es el dueño, se registra la visita. 404 si no existe.
   @Get(':id')
   verPerfil(@Param('id') id: string, @UsuarioActual() usuario: UsuarioToken) {

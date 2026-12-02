@@ -12,8 +12,8 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
-import { UsuarioActual } from '../auth/usuario-actual.decorator';
-import type { UsuarioToken } from '../auth/usuario-token';
+import { UsuarioActual } from '../auth/decorators/usuario-actual.decorator';
+import type { UsuarioToken } from '../auth/interfaces/usuario-token';
 import { ImagenesInterceptor } from '../imagenes/imagenes.interceptor';
 import { MAX_IMAGEN_BYTES } from '../imagenes/imagenes.service';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';

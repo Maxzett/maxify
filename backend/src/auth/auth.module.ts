@@ -5,11 +5,11 @@ import { ImagenesModule } from '../imagenes/imagenes.module';
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { JwtAuthGuard } from './jwt-auth.guard';
-import { RolesGuard } from './roles.guard';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { RolesGuard } from './guards/roles.guard';
 
-// Duración del token. La consigna pide 15 minutos; para la corrección final
-// el docente pidió 3 minutos (el front avisa 1 minuto antes de que venza).
+// Duración del token. El front lee el vencimiento (claim "exp") del propio
+// token, así que cambiar este valor alcanza para cambiar la sesión.
 export const DURACION_TOKEN = '3m';
 
 @Module({
@@ -28,7 +28,7 @@ export const DURACION_TOKEN = '3m';
   controllers: [AuthController],
   providers: [
     AuthService,
-    // Guard global: todas las rutas piden token salvo las marcadas @Publico().
+    // Guards globales: todas las rutas piden token salvo las @Publico().
     // Se ejecutan en este orden: primero el token, después el perfil.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

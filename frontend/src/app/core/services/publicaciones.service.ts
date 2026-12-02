@@ -13,9 +13,9 @@ import {
 export const POR_TANDA = 5;
 
 // Servicio singleton con el estado del feed: signals privados y computed de
-// solo lectura para los componentes (mismo patrón que en clase).
+// solo lectura para los componentes.
 //
-// Sprint 5 – scroll infinito: en vez de reemplazar la lista por otra página,
+// Scroll infinito: en vez de reemplazar la lista por otra página,
 // cada tanda nueva se AGREGA al final. El offset que se pide al servidor es la
 // cantidad de publicaciones que ya tenemos.
 @Injectable({ providedIn: 'root' })

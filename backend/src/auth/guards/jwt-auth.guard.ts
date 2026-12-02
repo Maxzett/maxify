@@ -6,16 +6,13 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { cuentaDeshabilitada } from './cuenta-deshabilitada';
-import type { Request } from 'express';
-import { UsuariosService } from '../usuarios/usuarios.service';
-import { ES_PUBLICA } from './publico.decorator';
-import type { UsuarioToken } from './usuario-token';
-
-// Petición con el usuario del token ya validado.
-export interface RequestConUsuario extends Request {
-  usuario?: UsuarioToken;
-}
+import { UsuariosService } from '../../usuarios/usuarios.service';
+import { ES_PUBLICA } from '../decorators/publico.decorator';
+import { cuentaDeshabilitada } from '../excepciones/cuenta-deshabilitada';
+import type {
+  RequestConUsuario,
+  UsuarioToken,
+} from '../interfaces/usuario-token';
 
 // Guard global (se registra en AuthModule con APP_GUARD): toda ruta exige un
 // token válido en el header "Authorization: Bearer <token>", salvo las

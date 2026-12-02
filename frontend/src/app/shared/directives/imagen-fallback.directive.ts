@@ -3,8 +3,7 @@ import { Directive, ElementRef, HostListener, Renderer2, inject, input } from '@
 // Avatar genérico (SVG en /public) para fotos de perfil que no cargan.
 const AVATAR_POR_DEFECTO = 'avatar.svg';
 
-// Directiva de atributo para <img> (mismo estilo que appHighlight de clase,
-// con @HostListener + Renderer2). Si la imagen no carga (URL rota, Cloudinary
+// Directiva de atributo para <img> (@HostListener + Renderer2). Si la imagen no carga (URL rota, Cloudinary
 // caído, sin conexión):
 //   <img appImagenFallback ...>                → muestra el avatar genérico
 //   <img appImagenFallback="ocultar" ...>      → oculta la imagen

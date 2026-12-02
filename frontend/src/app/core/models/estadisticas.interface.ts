@@ -25,8 +25,6 @@ export interface ComentariosPorPublicacion {
   cantidad: number;
 }
 
-// ---- Sprint 5 ----
-
 export interface IngresosPorUsuario {
   usuarioId: string;
   username: string;

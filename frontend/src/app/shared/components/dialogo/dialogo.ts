@@ -15,7 +15,7 @@ export interface DatosDialogo {
   peligro?: boolean;
 }
 
-// Modal reutilizable con el estilo de los bocetos (ícono + título + texto).
+// Modal reutilizable: ícono + título + texto y uno o dos botones.
 @Component({
   selector: 'app-dialogo',
   imports: [MatDialogModule, MatButtonModule],

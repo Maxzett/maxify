@@ -11,11 +11,11 @@ import { memoryStorage } from 'multer';
 import { ImagenesInterceptor } from '../imagenes/imagenes.interceptor';
 import { MAX_IMAGEN_BYTES } from '../imagenes/imagenes.service';
 import { AuthService } from './auth.service';
+import { Publico } from './decorators/publico.decorator';
+import { UsuarioActual } from './decorators/usuario-actual.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RegistroDto } from './dto/registro.dto';
-import { Publico } from './publico.decorator';
-import { UsuarioActual } from './usuario-actual.decorator';
-import type { UsuarioToken } from './usuario-token';
+import type { UsuarioToken } from './interfaces/usuario-token';
 
 // Registro y login son públicos (el usuario todavía no tiene token).
 // Autorizar y refrescar pasan por el JwtAuthGuard global: si el token falta,
@@ -65,7 +65,7 @@ export class AuthController {
     return this.authService.autorizar(usuario);
   }
 
-  // Devuelve un token nuevo con el mismo payload y otros 3 minutos.
+  // Devuelve un token nuevo con el mismo payload y el vencimiento renovado.
   @Post('refrescar')
   @HttpCode(200)
   refrescar(@UsuarioActual() usuario: UsuarioToken) {

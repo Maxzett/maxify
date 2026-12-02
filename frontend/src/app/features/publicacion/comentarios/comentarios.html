@@ -44,7 +44,7 @@
     <ul class="lista">
       @for (comentario of comentarios(); track comentario.id) {
         <li class="comentario">
-          <!-- Sprint 5: la foto y el nombre llevan al perfil del autor -->
+          <!-- La foto y el nombre llevan al perfil del autor -->
           <a
             class="enlace-avatar"
             [routerLink]="comentario.autor ? ['/usuario', comentario.autor.id] : null"

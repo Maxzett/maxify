@@ -10,7 +10,7 @@ import { PublicacionesService } from '../../core/services/publicaciones.service'
 import { PublicacionCard } from '../../shared/components/publicacion-card/publicacion-card';
 import { ScrollInfinito } from '../../shared/directives/scroll-infinito.directive';
 
-// Feed de publicaciones con scroll infinito (Sprint 5): al llegar al final de
+// Feed de publicaciones con scroll infinito: al llegar al final de
 // la lista, la directiva appScrollInfinito avisa y se pide la tanda siguiente.
 @Component({
   selector: 'app-publicaciones',

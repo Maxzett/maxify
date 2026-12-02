@@ -39,8 +39,8 @@ export class Login {
   // Error que devuelve el servidor (por ejemplo, credenciales incorrectas).
   errorServidor = signal<string | null>(null);
 
-  // Cuentas de demostración para la corrección (las crea el seed, también en
-  // producción). Cada botón completa el formulario e ingresa.
+  // Cuentas de demostración (las crea el seed, también en producción).
+  // Cada botón completa el formulario e ingresa.
   cuentasDemo = [
     { etiqueta: 'Admin', identificador: 'admin', password: 'Clave1234' },
     { etiqueta: 'Usuario', identificador: 'lumendez', password: 'Clave1234' },

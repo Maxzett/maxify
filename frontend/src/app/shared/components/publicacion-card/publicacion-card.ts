@@ -65,7 +65,7 @@ export class PublicacionCard {
         };
   });
 
-  // Sprint 5: ruta al perfil del autor (null si la cuenta ya no existe).
+  // Ruta al perfil del autor (null si la cuenta ya no existe).
   enlacePerfil = computed(() => {
     const autor = this.publicacion().autor;
     return autor ? ['/usuario', autor.id] : null;

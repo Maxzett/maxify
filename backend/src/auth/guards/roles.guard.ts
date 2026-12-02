@@ -5,9 +5,9 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { Perfil } from '../usuarios/usuario.schema';
-import type { RequestConUsuario } from './jwt-auth.guard';
-import { ROLES } from './roles.decorator';
+import type { Perfil } from '../../usuarios/schemas/usuario.schema';
+import { ROLES } from '../decorators/roles.decorator';
+import type { RequestConUsuario } from '../interfaces/usuario-token';
 
 // Guard global que corre después del JwtAuthGuard: si la ruta tiene @Roles(),
 // el perfil del token tiene que estar en la lista. Autenticado pero sin el

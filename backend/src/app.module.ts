@@ -4,10 +4,11 @@ import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
+import { EstadisticasModule } from './estadisticas/estadisticas.module';
 import { PublicacionesModule } from './publicaciones/publicaciones.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 
-// Node 22+ carga las variables antes de configurar la conexión a Atlas.
+// Carga las variables del .env (Node 22+) antes de configurar la conexión.
 // En Render no hay archivo .env: las variables vienen del panel del servicio.
 if (existsSync('.env')) loadEnvFile('.env');
 
@@ -27,6 +28,7 @@ if (!process.env.JWT_SECRET) {
     AuthModule,
     UsuariosModule,
     PublicacionesModule,
+    EstadisticasModule,
   ],
   controllers: [AppController],
 })

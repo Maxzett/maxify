@@ -86,7 +86,7 @@ describe('AuthService', () => {
       token: 'token-de-prueba',
       usuario: { id: '1', username: 'lumendez' },
     });
-    // Sprint 5: el login exitoso queda registrado para las estadísticas.
+    // El login exitoso queda registrado para las estadísticas.
     expect(usuarios.registrarIngreso).toHaveBeenCalledWith('1');
   });
 

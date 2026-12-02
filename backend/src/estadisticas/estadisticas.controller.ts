@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { Roles } from '../auth/roles.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { RangoFechasDto } from './dto/rango-fechas.dto';
 import { EstadisticasService } from './estadisticas.service';
 
@@ -10,22 +10,23 @@ import { EstadisticasService } from './estadisticas.service';
 export class EstadisticasController {
   constructor(private readonly estadisticas: EstadisticasService) {}
 
+  // Publicaciones que hizo cada usuario en el lapso.
   @Get('publicaciones-por-usuario')
   publicacionesPorUsuario(@Query() rango: RangoFechasDto) {
     return this.estadisticas.publicacionesPorUsuario(rango);
   }
 
+  // Comentarios realizados por día.
   @Get('comentarios')
   comentariosPorDia(@Query() rango: RangoFechasDto) {
     return this.estadisticas.comentariosPorDia(rango);
   }
 
+  // Publicaciones con más comentarios recibidos en el lapso.
   @Get('comentarios-por-publicacion')
   comentariosPorPublicacion(@Query() rango: RangoFechasDto) {
     return this.estadisticas.comentariosPorPublicacion(rango);
   }
-
-  // ---- Sprint 5 ----
 
   // Ingresos (login) de cada usuario en el lapso.
   @Get('ingresos-por-usuario')

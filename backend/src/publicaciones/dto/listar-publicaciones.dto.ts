@@ -1,10 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsMongoId, IsOptional, Max, Min } from 'class-validator';
-
-// Los query params llegan como texto: se convierten a número solo si son
-// dígitos (igual que en la clase 11); si no, el validador responde 400.
-const aNumero = ({ value }: { value: unknown }) =>
-  typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+import { aNumero } from '../../common/transformaciones';
 
 export const ORDENES = ['fecha', 'likes'] as const;
 export type Orden = (typeof ORDENES)[number];
@@ -27,7 +23,7 @@ export class ListarPublicacionesDto {
   @Transform(aNumero)
   offset: number = 0;
 
-  // Cuántas publicaciones traer (máximo 20 por pedido).
+  // Cuántas publicaciones traer por pedido.
   @Max(20, { message: 'limit puede ser como máximo 20' })
   @Min(1, { message: 'limit debe ser al menos 1' })
   @IsInt({ message: 'limit debe ser un número entero' })
@@ -36,7 +32,7 @@ export class ListarPublicacionesDto {
   limit: number = 5;
 
   // Cuántos comentarios (los más recientes) incluir por publicación.
-  // Lo usa Mi perfil; el feed no los pide (0 = ninguno).
+  // Lo usa la pantalla Perfil; el feed no los pide (0 = ninguno).
   @Max(10, { message: 'comentarios puede ser como máximo 10' })
   @Min(0, { message: 'comentarios no puede ser negativo' })
   @IsInt({ message: 'comentarios debe ser un número entero' })

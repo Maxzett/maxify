@@ -1,23 +1,13 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { cuentaDeshabilitada } from './cuenta-deshabilitada';
 import * as bcrypt from 'bcrypt';
-import type { Usuario } from '../usuarios/usuario';
+import type { Usuario } from '../usuarios/interfaces/usuario';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { LoginDto } from './dto/login.dto';
 import { RegistroDto } from './dto/registro.dto';
-import type { UsuarioToken } from './usuario-token';
-
-// Respuesta de login y registro.
-export interface Sesion {
-  token: string;
-  usuario: Usuario;
-}
-
-// Respuesta de /auth/refrescar.
-export interface TokenRefrescado {
-  token: string;
-}
+import { cuentaDeshabilitada } from './excepciones/cuenta-deshabilitada';
+import type { Sesion, TokenRefrescado } from './interfaces/sesion';
+import type { UsuarioToken } from './interfaces/usuario-token';
 
 @Injectable()
 export class AuthService {
@@ -48,7 +38,7 @@ export class AuthService {
       throw new UnauthorizedException('Usuario o contraseña incorrectos');
     if (!documento.activo) throw cuentaDeshabilitada();
     const usuario = this.usuarios.presentar(documento);
-    // Sprint 5: cada login exitoso queda registrado para las estadísticas.
+    // Cada login exitoso queda registrado para las estadísticas.
     await this.usuarios.registrarIngreso(usuario.id);
     return { token: this.firmarToken(usuario), usuario };
   }
@@ -62,8 +52,9 @@ export class AuthService {
     return this.usuarios.presentar(documento);
   }
 
-  // Mismo payload (identidad y rol) firmado de nuevo: otros 3 minutos (DURACION_TOKEN).
-  // Se arma explícitamente para no copiar iat/exp del token anterior.
+  // Mismo payload (identidad y rol) firmado de nuevo, con un vencimiento
+  // nuevo (DURACION_TOKEN). Se arma explícitamente para no copiar iat/exp
+  // del token anterior.
   async refrescar(token: UsuarioToken): Promise<TokenRefrescado> {
     await this.autorizar(token);
     const payload: UsuarioToken = {

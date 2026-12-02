@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Schema as MongooseSchema, Types } from 'mongoose';
 import type { HydratedDocument } from 'mongoose';
-import { UsuarioMongo } from '../usuarios/usuario.schema';
+import { UsuarioMongo } from '../../usuarios/schemas/usuario.schema';
 import { PublicacionMongo } from './publicacion.schema';
 
 // Comentarios en colección propia: se paginan por publicación y se pueden

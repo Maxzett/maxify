@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { UsuarioActual } from '../auth/usuario-actual.decorator';
-import type { UsuarioToken } from '../auth/usuario-token';
+import { UsuarioActual } from '../../auth/decorators/usuario-actual.decorator';
+import type { UsuarioToken } from '../../auth/interfaces/usuario-token';
 import { ComentariosService } from './comentarios.service';
 import { ComentarioDto } from './dto/comentario.dto';
 import { ListarComentariosDto } from './dto/listar-comentarios.dto';

@@ -26,11 +26,12 @@ export interface Publicacion {
   // true si el usuario del token le dio "me gusta".
   meGusta: boolean;
   creadaEn: string;
-  // Solo cuando se piden con ?comentarios=N (Mi perfil).
+  // Solo cuando se piden con ?comentarios=N (pantalla Perfil).
   comentarios?: Comentario[];
 }
 
-// Respuesta de GET /publicaciones: una página y el total para el "Ver más".
+// Respuesta de GET /publicaciones: una tanda y el total (el front lo usa
+// para saber si quedan más publicaciones por traer).
 export interface PaginaPublicaciones {
   publicaciones: Publicacion[];
   total: number;

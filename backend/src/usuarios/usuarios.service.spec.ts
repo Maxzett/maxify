@@ -8,11 +8,11 @@ import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import type { RegistroDto } from '../auth/dto/registro.dto';
 import { ImagenesService } from '../imagenes/imagenes.service';
-import type { UsuarioToken } from '../auth/usuario-token';
-import { IngresoMongo } from './ingreso.schema';
-import { UsuarioMongo } from './usuario.schema';
+import type { UsuarioToken } from '../auth/interfaces/usuario-token';
+import { IngresoMongo } from './schemas/ingreso.schema';
+import { UsuarioMongo } from './schemas/usuario.schema';
 import { UsuariosService } from './usuarios.service';
-import { VisitaPerfilMongo } from './visita-perfil.schema';
+import { VisitaPerfilMongo } from './schemas/visita-perfil.schema';
 
 describe('UsuariosService', () => {
   let servicio: UsuariosService;
@@ -21,7 +21,7 @@ describe('UsuariosService', () => {
     create: jest.fn(),
     findById: jest.fn(),
   };
-  // Sprint 5: ingresos y visitas al perfil.
+  // Ingresos y visitas al perfil.
   const ingresos = { create: jest.fn() };
   const visitas = { create: jest.fn() };
   const imagenes = {
@@ -91,7 +91,7 @@ describe('UsuariosService', () => {
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
-  // ---- Sprint 5: perfil de otros usuarios ----
+  // ---- Perfil de otros usuarios ----
   const ID_PERFIL = '6650a1b2c3d4e5f6a7b8c9d0';
   const ID_VISITANTE = '6650a1b2c3d4e5f6a7b8c9d1';
   const token = (sub: string, perfil = 'usuario') =>

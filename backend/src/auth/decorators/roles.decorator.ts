@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import type { Perfil } from '../usuarios/usuario.schema';
+import type { Perfil } from '../../usuarios/schemas/usuario.schema';
 
 export const ROLES = 'roles';
 

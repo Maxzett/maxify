@@ -16,8 +16,8 @@ const RUTAS_SIN_HEADER = ['/login', '/registro', '/cargando'];
 })
 export class App {
   private router = inject(Router);
-  // Se inyecta acá para que el contador de sesión (10 min + modal) funcione
-  // en toda la app, en cualquier pantalla.
+  // Se inyecta acá para que el control de la sesión (aviso para extenderla y
+  // cierre al vencer el token) funcione en cualquier pantalla.
   private sesion = inject(SesionService);
 
   // URL actual como signal: se actualiza en cada navegación.

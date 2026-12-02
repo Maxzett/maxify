@@ -1,7 +1,7 @@
 import { Directive, TemplateRef, ViewContainerRef, effect, inject } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 
-// Directiva estructural (mismo patrón que *appRole de clase):
+// Directiva estructural:
 //   <a *appSoloAdmin routerLink="/dashboard">Admin</a>
 // Crea el elemento solo si el usuario logueado es administrador. Con effect()
 // reacciona sola cuando cambia la sesión (login, logout).
